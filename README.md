@@ -39,6 +39,16 @@
 方案尚未定稿，不要开始 T2 及之后的任务。全程用中文。
 ```
 
+### Codex 额度不够时，让 Gemini 接力（反过来也一样，把工具名对调即可）
+
+```
+请先更新 ~/ai-workflow（没有就 git clone https://github.com/Casey-sketch-cyber/ai-workflow.git ~/ai-workflow，有就 git pull），
+阅读 ~/ai-workflow/skills/agent-session/SKILL.md 并按流程工作。
+项目仓库：https://github.com/Casey-sketch-cyber/zhengyiwen
+本次任务：接替 Codex 继续执行。按 AGENTS.md 的"接力规则"，先看 docs/PROGRESS.md 的"进行中"表，
+切到对应分支接着做，完成后更新 PR。如果"进行中"表是空的，就做 docs/TASKS.md 里下一个未完成的任务。全程用中文。
+```
+
 ### 让 Claude 审查
 
 ```
