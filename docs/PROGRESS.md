@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-方案 v0.1 已起草，处于 P0（Gemini 审阅方案）。尚无代码和数据。
+方案 v0.1 已起草，处于 P0（方案审阅）。Gemini 已完成第 1 轮方案审阅（G0，`docs/reviews/gemini-round-1.md`），等待 Claude 逐条回应并修订方案。尚无代码和数据；本机 Colab MCP 只读连接已验证可用（Pro+ / A100 规格可用）。
 
 ## 进行中（接力用，每次推送都要更新）
 
@@ -14,9 +14,10 @@
 
 ## 待办
 
-- [ ] G0：Gemini 第 1 轮方案审阅（`docs/GEMINI_REVIEW.md`）
+- [x] G0（第 1 轮）：Gemini 第 1 轮方案审阅（`docs/reviews/gemini-round-1.md`，待 Claude 审查与回应）
+- [ ] G0（后续轮次）：Claude 回应并修订 `RESEARCH_PLAN.md`，Gemini 进行第 2 轮复审
 - [ ] G1：Gemini 文献树（可并行）
-- [ ] T0：Codex 项目骨架与环境（可并行）
+- [ ] T0：Codex 项目骨架与环境（可并行；注意全部训练与 GPU 推理在 Colab MCP 上执行）
 - [ ] T1：Codex 数据下载与核实（可并行）
 - [ ] 方案定稿 v1.0 后由用户确认（需用户决定）
 - [ ] T3 中 400 个元素的人工标注（需用户安排作者完成）
@@ -26,10 +27,16 @@
 
 - UEyes 每张图的精确观看人数原文未给出，需 T1 核实。
 - 外部复现数据集的许可证与数据粒度待 T1 核实。
+- 方案 v0.1 存在 6 项必须修改的方法与统计问题（累积时间窗非独立、相对尺寸与显著性共线、主模型放入深度显著性导致过度控制、随机效应过简、元素框重叠与面积基线偏差、理论框架需升级为优先级图三分架构），详见 `docs/reviews/gemini-round-1.md`。
 
 ---
 
 ## 工作记录
+
+### 2026-12-02 · gemini · gemini/plan-review-1
+- **完成**：按 `docs/GEMINI_REVIEW.md` 完成第 1 轮方案审阅（G0），产出 `docs/reviews/gemini-round-1.md`，涵盖 6 项“必须改”、6 项“建议改”、3 项“可以不改”及第 1–10 项逐条有据回复（全部附已核实 DOI/arXiv 链接）；同时完成本机 Colab MCP 只读连通性验证（Pro+，A100 规格可用），并将 Colab 远端 GPU 断点续跑要求纳入工程建议。
+- **未完成**：待 Claude 审查本 PR、撰写 `docs/reviews/claude-response-1.md` 并修订 `docs/RESEARCH_PLAN.md` 后进入第 2 轮审阅。
+- **注意 / 坑**：纯文档审阅任务，T0 尚未建立代码与测试框架，故未运行 `pytest` / `ruff`。方案未定稿 v1.0 前不得启动 T2 及之后的任务。
 
 ### 2026-12-02 · claude · main
 - **完成**：起草研究方案 v0.1、任务清单、Gemini 审阅说明、AGENTS.md 与协作文档。
