@@ -15,8 +15,8 @@
 ## 待办
 
 - [ ] G0：Gemini 第 1 轮方案审阅（`docs/GEMINI_REVIEW.md`）
-- [ ] G1：Gemini 文献树（可并行）
-- [ ] T0：Codex 项目骨架与环境（可并行）
+- [x] G1：Gemini 文献树（`docs/LITERATURE_TREE.md`，待 Claude 抽查 10 条引用验收）
+- [ ] T0：Codex 项目骨架与环境（可并行；注意全部训练与 GPU 推理在 Colab MCP 上执行）
 - [ ] T1：Codex 数据下载与核实（可并行）
 - [ ] 方案定稿 v1.0 后由用户确认（需用户决定）
 - [ ] T3 中 400 个元素的人工标注（需用户安排作者完成）
@@ -25,11 +25,16 @@
 ## 已知问题
 
 - UEyes 每张图的精确观看人数原文未给出，需 T1 核实。
-- 外部复现数据集的许可证与数据粒度待 T1 核实。
+- 外部复现数据集（Mobile UI Saliency、FiWI、HCEye 等）的许可证与数据粒度待 T1 核实。
 
 ---
 
 ## 工作记录
+
+### 2026-12-02 · gemini · gemini/G1-literature-tree
+- **完成**：按彭思达老师 literature tree 方法（`Casey-sketch-cyber/findInnovation` 模板）完成 G1 文献树，写入 `docs/LITERATURE_TREE.md`，完整覆盖全部 6 个必含主题（UI 视觉显著性、视觉拥挤测量、自下而上与自上而下注意、注意的时间进程、界面计算美学指标、VLM 模拟注意），含四条时间线、领域视野六问、代表性 pipeline、难点—解法树、候选课题与四种情况判断及检索日志；共纳入 36+ 篇文献并逐条核实官方 DOI / arXiv / 开放获取链接（未核实 DOI 的 1 篇已显式标“待核实”）。
+- **未完成**：待 Claude 抽查 10 条引用并审查合并本 PR；写作前需对 Leiva (2020) 与 Jiang (2023) 的前向施引文献补做一次 WOS/Scholar 排查。
+- **注意 / 坑**：纯文档任务，T0 尚未建立代码与测试框架，故未运行 `pytest` / `ruff`。与 G0（PR #1）并行基于 `main` 创建，合并时注意 `docs/PROGRESS.md` 可能存在合并冲突。
 
 ### 2026-12-02 · claude · main
 - **完成**：起草研究方案 v0.1、任务清单、Gemini 审阅说明、AGENTS.md 与协作文档。
