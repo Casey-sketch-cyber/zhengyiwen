@@ -60,7 +60,7 @@
 | 2008 | Donk & van Zoest. *Effects of salience are short-lived*. Psychological Science. [DOI: 10.1111/j.1467-9280.2008.02149.x](https://doi.org/10.1111/j.1467-9280.2008.02149.x) | 里程碑 | 证明自下而上显著性对眼动的驱动极其短暂，随潜伏期增加迅速消退（时间进程核心依据） | 实验采用简化的定向条纹阵列，尚待在复杂多元素真实 UI 上验证时间衰减曲线 |
 | 2011 | Tatler, Hayhoe, Land & Ballard. *Eye guidance in natural vision: Reinterpreting salience*. Journal of Vision. [DOI: 10.1167/11.5.5](https://doi.org/10.1167/11.5.5) | 里程碑 | 系统批评“仅靠物理显著性解释自然注视”，指出低层对比与高阶物象/语义在自然场景中高度共变 | 提出内生混淆警告，要求后续研究必须显式控制语义与空间先验 |
 | 2012 | Awh, Belopolsky & Theeuwes. *Top-down versus bottom-up attentional control: a failed theoretical dichotomy*. Trends in Cognitive Sciences. [DOI: 10.1016/j.tics.2012.06.010](https://doi.org/10.1016/j.tics.2012.06.010) | 里程碑 | 推翻经典二分法，建立**物理显著性 + 目标引导 + 选择历史（Selection History）**三分控制架构 | 为解释 UI 中的左上偏置和阅读惯例提供理论支柱，但未给出 UI 量化交互检验 |
-| 2012 | Milosavljevic, Navalpakkam, Koch & Rangel. *Relative visual saliency differences induce sizable bias in consumer choice*. Journal of Consumer Psychology. 22(1), 67–74. [SSRN](https://papers.ssrn.com/abstract=1998433)（DOI 待核实：原写的 10.1016/j.jcps.2011.06.002 指向另一篇文章） | 后续（应用迁移） | 在快速货架选择中发现相对视觉显著性对选择偏置显著，且高认知负荷下效应更强 | 聚焦消费货架快速抉择，与“拥挤稀释显著性”构成竞争性假设张力 |
+| 2012 | Milosavljevic, Navalpakkam, Koch & Rangel. *Relative visual saliency differences induce sizable bias in consumer choice*. Journal of Consumer Psychology, 22(1), 67–74. [DOI: 10.1016/j.jcps.2011.10.002](https://doi.org/10.1016/j.jcps.2011.10.002) · [SSRN](https://papers.ssrn.com/abstract=1998433) | 后续（应用迁移） | 在快速货架选择中发现相对视觉显著性对选择偏置显著，且高认知负荷下效应更强 | 聚焦消费货架快速抉择，与“拥挤稀释显著性”构成竞争性假设张力 |
 | 2013 | Orquin & Mueller Loose. *Attention and choice: A review on eye movements in decision making*. Acta Psychologica. [DOI: 10.1016/j.actpsy.2013.06.003](https://doi.org/10.1016/j.actpsy.2013.06.003) | 后续（综述） | 系统综述视觉显著性、表面尺寸、位置与任务目标如何共同塑造决策中的眼动 | 强调尺寸与位置混淆的重要性，未覆盖现代多类型数字 UI |
 | 2013 | Peschel & Orquin. *A review of the findings and theories on surface size effects on visual attention*. Frontiers in Psychology. [DOI: 10.3389/fpsyg.2013.00902](https://doi.org/10.3389/fpsyg.2013.00902) | 后续（方法论关键） | 拆解表面尺寸的“几何随机命中基线”与“竞争显著性效应”，提示面积效应必须单独控制 | 需在元素级 UI 模型中落地为面积剥离与密度偏移检验 |
 | 2017 | Henderson & Hayes. *Meaning-based guidance of attention in scenes as revealed by meaning maps*. Nature Human Behaviour. [DOI: 10.1038/s41562-017-0208-0](https://doi.org/10.1038/s41562-017-0208-0) | 里程碑 | 提出 **Meaning Maps**，证明在自然场景中局部语义意义对注视的解释力远超图像显著性 | 人工众包构建 Meaning Map 成本高；在 UI 中可用开源 VLM 语义标注+人工核验低成本逼近 |
@@ -81,7 +81,7 @@
 | 2009 | Henderson, Chanceaux & Smith. *The influence of clutter on real-world scene search: Evidence from search efficiency and eye movements*. Journal of Vision. [DOI: 10.1167/9.1.32](https://doi.org/10.1167/9.1.32) | 里程碑 | 用眼动实证表明更高视觉拥挤显著延长真实场景搜索时间并增加注视次数 | 聚焦自然场景目标搜索，未检验单元素局部对比显著性斜率是否随拥挤衰减 |
 | 2009 | Tuch, Bargas-Avila, Opwis & Wilhelm. *Visual complexity of websites: Effects on users' experience, physiology, performance, and memory*. IJHCS. [DOI: 10.1016/j.ijhcs.2009.04.002](https://doi.org/10.1016/j.ijhcs.2009.04.002) | 后续 | 证明网页视觉复杂度影响用户情绪体验、生理反应、搜索效率与记忆 | 侧重整页感知与搜索结果，缺少元素级眼动建模 |
 | 2010 | Pieters, Wedel & Batra. *The Stopping Power of Advertising: Measures and Effects of Visual Complexity*. Journal of Marketing. [DOI: 10.1509/jmkg.74.5.048](https://doi.org/10.1509/jmkg.74.5.048) | 里程碑 | 区分**特征复杂度（feature complexity，损注意）**与**设计复杂度（design complexity，助注意）** | 限于静态平面广告，未拆解交互数字界面的控件语义与多时间窗动态 |
-| 2010 | Beck & Lohrenz. *Evidence of Clutter Avoidance in Complex Scenes*. HFES Annual Meeting. （待核实正式 DOI；见检索摘要） | 后续 | 用眼动与 C3 拥挤指标发现观察者倾向先看低拥挤区域、回避高拥挤区域 | 提示高拥挤区域本身会被回避，支持探索局部拥挤与全局拥挤的差异 |
+| 2010 | Beck & Lohrenz. *Evidence of Clutter Avoidance in Complex Scenes*. HFES Annual Meeting. [DOI: 10.1177/154193121005401811](https://doi.org/10.1177/154193121005401811) | 后续 | 用眼动与 C3 拥挤指标发现观察者倾向先看低拥挤区域、回避高拥挤区域 | 提示高拥挤区域本身会被回避，支持探索局部拥挤与全局拥挤的差异 |
 | 2011 | Neider & Zelinsky. *Cutting through the clutter: searching for targets in evolving complex scenes*. Journal of Vision. [DOI: 10.1167/11.14.7](https://doi.org/10.1167/11.14.7) | 后续 | 用演化场景（乡村→郊区→城市）控制性地检验拥挤作为集合大小替代量对搜索效率的影响 | 仍限于模拟城市场景目标搜索 |
 | 2013 | Asher, Tolhurst, Troscianko & Gilchrist. *Regional effects of clutter on human target detection performance*. Journal of Vision. [DOI: 10.1167/13.5.25](https://doi.org/10.1167/13.5.25) | 后续 | 证明**局部/区域拥挤**（目标周边不同离心率处的拥挤）比整图均值更能决定目标检测表现 | 提示本研究须同时区分整图拥挤与元素周边局部拥挤 |
 | 2013 | Reinecke et al. *Predicting Users' First Impressions of Website Aesthetics with a Quantification of Perceived Visual Complexity and Colorfulness*. CHI '13. [DOI: 10.1145/2470654.2481281](https://doi.org/10.1145/2470654.2481281) | 里程碑 | 用可计算视觉复杂度与色彩丰富度高准确预测用户对网页的第一印象（500 ms 美学判断） | 因变量是整页主观美学评分，而非元素级眼动注视 |
@@ -196,13 +196,14 @@
 | 2026-12-02 | `Miniukovich De Angeli 2015` / `Oulasvirta 2018 AIM` / `Reinecke 2013` / `Tuch 2009` / `Xie 2020 UIED` / `Shen Zhao 2014 FiWI` / `Bylinskii 2017` / `Fosco 2020 UMSI` / `Zheng 2018` / `Borkin 2016 MASSVIS` / `Linardos 2021 DeepGaze IIE` / `Kümmerer 2022 DeepGaze III` / `Jiang 2024 EyeFormer` | ACM DL / CVF / IEEE / Springer / arXiv | 核实全部 GUI 美学指标、UI 眼动基准与深度显著性模型 DOI / 开放获取链接 |
 | 2026-12-02 | `Milosavljevic 2012` / `Peschel Orquin 2013` / `Orquin Mueller Loose 2013` / `Barr 2013 Keep it maximal` / `Matuschek 2017` | ScienceDirect / Frontiers / JML | 核实尺寸效应、消费竞争显著性与混合模型随机效应方法学核心 DOI |
 
+| 2026-12-03 | Crossref REST API 精确复核 Milosavljevic et al. (2012) 与 Beck & Lohrenz (2010) DOI | Crossref API / Google | 核实 Milosavljevic 2012 正确 DOI 为 `10.1016/j.jcps.2011.10.002`、Beck & Lohrenz 2010 DOI 为 `10.1177/154193121005401811` |
+
 ---
 
 ## 未核实事项与下一步
 
 **未核实事项**：
 - “尚未见跨多类真实 UI 大规模眼动数据检验显著性×拥挤×时间三阶交互”是基于 2026-12-02 针对 Google / arXiv / PubMed / ACM / JOV 的关键词检索结果；写作前需在 Web of Science 与 Google Scholar 对 Leiva et al. (2020) 和 Jiang et al. (2023) 的前向施引文献（cited-by list）做一次全面排查，确认无遗漏的同期工作。
-- Beck & Lohrenz (2010) *Evidence of Clutter Avoidance in Complex Scenes*（HFES 2010）尚未核实官方 SAGE DOI，正文引用前须补核。
 - Das et al. (2024) HCEye（[arXiv:2404.14232](https://arxiv.org/abs/2404.14232)）及 FiWI（Shen & Zhao, 2014）、Leiva et al. (2020) 的具体数据集下载许可证与是否包含逐人原始注视点，待 T1 实测核查。
 - 所有纳入本树的文献均核对了书目信息与核心结论摘要，具体统计量与实验参数在论文写作（T10）直接引用前须核对 PDF 原文。
 
