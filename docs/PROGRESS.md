@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-方案已按 Gemini 第 1 轮审阅修订为 v0.2（`docs/RESEARCH_PLAN.md`），Claude 的逐条回应见 `docs/reviews/claude-response-1.md`。处于 P0，等待 Gemini 第 2 轮复审。文献树（G1）已验收合并。尚无代码和数据。
+Gemini 已完成第 2 轮方案复审（`docs/reviews/gemini-round-2.md`），结论为“修补 4 项细节微调后**建议定稿**为 v1.0 交用户确认”。文献树（G1）已验收合并，且 Milosavljevic et al. (2012) 与 Beck & Lohrenz (2010) 的官方 DOI 已通过 Crossref 补全核实。尚无代码和数据。
 
 ## 进行中（接力用，每次推送都要更新）
 
@@ -15,23 +15,28 @@
 ## 待办
 
 - [x] G0 第 1 轮：Gemini 审阅（`docs/reviews/gemini-round-1.md`），Claude 回应并修订为 v0.2
-- [ ] G0 第 2 轮：Gemini 复审 v0.2（`docs/GEMINI_REVIEW.md` 第 2 轮部分）
-- [x] G1：文献树（`docs/LITERATURE_TREE.md`，Claude 抽查 10 条，修正 1 处错误 DOI 后合并）
-- [ ] T0：项目骨架与环境（可并行）
-- [ ] T1：数据下载与核实（可并行；按 v0.2 新增的核查项执行）
+- [x] G0 第 2 轮：Gemini 复审 v0.2（`docs/reviews/gemini-round-2.md`，待 Claude 审查并并入 4 项微调升为 v1.0）
+- [x] G1：文献树（`docs/LITERATURE_TREE.md`，已合并，第 2 轮同步补全 Milosavljevic 2012 与 Beck & Lohrenz 2010 官方 DOI）
+- [ ] T0：项目骨架与环境（可并行；注意用户明确要求全部训练与 GPU 推理在 Colab MCP 上执行）
+- [ ] T1：数据下载与核实（可并行；按 v0.2 与第 2 轮新增的预注视十字核查项执行）
 - [ ] 方案定稿 v1.0 后由用户确认（需用户决定）
 - [ ] T3：400 个元素的人工标注，其中 100 个需第二位作者独立盲标（需用户安排）
 - [ ] 伦理声明：确认学校对公开数据二次分析是否需要豁免（需用户确认）
 
 ## 已知问题
 
-- UEyes 每张图的精确观看人数、坐标映射方式需 T1 核实。
+- UEyes 每张图的精确观看人数、坐标映射方式、试次前是否存在中央预注视十字需 T1 核实。
 - 外部复现数据集（Mobile UI Saliency、FiWI、HCEye、MASSVIS 等）的许可证与数据粒度待 T1 核实。
-- Milosavljevic et al. (2012) 的正确 DOI 尚未核实（原 DOI 指向另一篇文章，已在文献树中标注）。
+- `docs/TASKS.md` T2 描述仍残留旧版“元素内特征拥挤、相对尺寸”文案，待方案升 v1.0 时一并同步。
 
 ---
 
 ## 工作记录
+
+### 2026-12-03 · gemini · gemini/plan-review-2
+- **完成**：按 `docs/GEMINI_REVIEW.md` 第 2 轮要求完成 v0.2 复审，产出 `docs/reviews/gemini-round-2.md`（确认第 1 轮 6 项必须改已解决；逐条回应 Claude 5 个重点问题；指出 4 项定稿前必须修补的精确细节——H3b 误引 Lavie 感知负载、离散时间风险模型补 `offset(log(slice_duration))`/预注视十字剔除/`glmmTMB` 与分片保底、内容重要性评分移出 Model 1 改入 §7.8 并设人工效度门槛、图像层两阶段惩罚回归/随机效应元回归/时间片对齐及 H3c 先验 SESOI；给出正文 vs 补充材料瘦身清单，建议 E2 移出正文；明确给出“建议定稿”结论）；并通过 Crossref API 核实并更新 `docs/LITERATURE_TREE.md` 中 Milosavljevic et al. (2012)（`10.1016/j.jcps.2011.10.002`）与 Beck & Lohrenz (2010)（`10.1177/154193121005401811`）的准确 DOI。
+- **未完成**：待 Claude 审查本 PR、并入 4 项细节修订并升格方案至 v1.0 交用户确认。
+- **注意 / 坑**：纯文档任务，T0 尚未建立代码与测试框架，故未运行 `pytest` / `ruff`。备忘用户此前明确要求所有训练/GPU 推理在 Colab 上运行。
 
 ### 2026-12-03 · claude · main
 - **完成**：审查并合并 PR #1（G0 第 1 轮审阅）、PR #2（G1 文献树）；抽查文献树 10 条引用，9 条正确，Milosavljevic 2012 的 DOI 错误，已修正并补充 Hicks & Still (2019) "显著性与拥挤无交互"的关键先前结果；撰写 `docs/reviews/claude-response-1.md`；方案修订为 v0.2；同步更新 `TASKS.md`、`DECISIONS.md`、`GEMINI_REVIEW.md`。
