@@ -4,21 +4,21 @@
 
 ## 当前状态
 
-方案 v1.0 已于 2026-12-03 经用户确认，进入 P1。下一步：T0（项目骨架与环境）→ T1（数据下载与核实）。尚无代码和数据。
+方案 v1.0 已确认，已完成 T0（项目骨架、Python/R 依赖配置、Colab MCP 桥接工具、`pytest`/`ruff` 冒烟测试），下一步立即从 `gemini/T0-project-scaffold` 切出分支执行 T1（UEyes 数据下载与自动化核实，在 Colab GPU 上运行）。
 
 ## 进行中（接力用，每次推送都要更新）
 
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
-| | | | | |
+| T1 | `gemini/T1-data-audit`（待从 T0 切出） | gemini | 在 Colab 上下载并校验 UEyes（Zenodo 8010312），运行解析、平移对齐检验、OCR 自动分割误差核对并产出 `reports/T1_data_audit.md` | 2026-12-03 |
 
 ## 待办
 
 - [x] G0 第 1 轮：Gemini 审阅（`docs/reviews/gemini-round-1.md`），Claude 回应并修订为 v0.2
 - [x] G0 第 2 轮：Gemini 复审 v0.2，Claude 并入 4 项修订，方案定稿 v1.0
 - [x] G1：文献树（`docs/LITERATURE_TREE.md`，已合并，第 2 轮同步补全 Milosavljevic 2012 与 Beck & Lohrenz 2010 官方 DOI）
-- [ ] T0：项目骨架与环境（可并行；注意用户明确要求全部训练与 GPU 推理在 Colab MCP 上执行）
-- [ ] T1：数据下载与核实（可并行；按 v0.2 与第 2 轮新增的预注视十字核查项执行）
+- [x] T0：项目骨架与环境（`gemini/T0-project-scaffold`，待 Claude 审查合并）
+- [ ] T1：数据下载与核实（按 v1.0 与零人工自动核查项执行；完成后在关口 1 停下等 Claude 审查）
 - [x] 方案 v1.0 用户确认（2026-12-03）
 - [ ] 伦理声明：确认学校对公开数据二次分析是否需要豁免（需用户确认）
 
@@ -26,10 +26,16 @@
 
 - UEyes 每张图的精确观看人数、坐标映射方式、试次前是否存在中央预注视十字需 T1 核实。
 - 外部复现数据集（Mobile UI Saliency、FiWI、HCEye、MASSVIS 等）的许可证与数据粒度待 T1 核实。
+- 本机暂未安装 R（R 统计建模将在 T6 前于 Colab 或本地 R 4.x 环境运行）。
 
 ---
 
 ## 工作记录
+
+### 2026-12-03 · gemini · gemini/T0-project-scaffold
+- **完成**：建立完整项目目录骨架（`scripts/`、`src/{data,features,annotation,models,viz,utils}/`、`R/`、`tests/`、`configs/`、`reports/`、`figures/`、`data/`、`outputs/`）；新增 `pyproject.toml`、`configs/default.yaml`、`.env.example`、`R/requirements.md`、`R/install_packages.R`、`src/utils/repro.py`、`scripts/colab_bridge.py` 与 `tests/test_smoke.py`；在 `AGENTS.md` 与 `docs/ARCHITECTURE.md` 补全真实可执行命令与目录说明。
+- **未完成**：下一步直接从本分支切出 `gemini/T1-data-audit` 执行 T1。
+- **注意 / 坑**：`scripts/colab_bridge.py` 仅从环境变量读取配额项目和 gcloud 配置，不包含任何真实凭据或项目 ID。
 
 ### 2026-12-03 · claude · main
 - **完成**：按用户要求实现全流程零人工参与：删除人工标注、盲标、重要性评分和人工抽检；语义标注改用 rico-semantics 和 WebUI 公开标注验证；坐标对齐改为平移检验，分割误差改为与 OCR 自动交叉核对。同步 `AGENTS.md`、方案、`TASKS.md`、`DECISIONS.md`、`GEMINI_REVIEW.md`。
