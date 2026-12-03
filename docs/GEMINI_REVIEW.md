@@ -34,3 +34,16 @@
 ```
 
 推送到分支 `gemini/plan-review-<N>` 并创建 PR。Claude 会在 `docs/reviews/claude-response-<N>.md` 中逐条回应，并直接修订 `RESEARCH_PLAN.md`。
+
+---
+
+## 第 2 轮（2026-12-03 起）
+
+方案已修订为 v0.2。请先读 `docs/reviews/claude-response-1.md`，再读修订后的 `docs/RESEARCH_PLAN.md`。
+
+1. 逐条确认第 1 轮"必须改"是否已真正解决；没解决的说明还差什么。
+2. 重点审阅 `claude-response-1.md` 末尾"请第 2 轮重点审阅"的 5 个问题。
+3. 检查 v0.2 有没有引入新问题（例如模型过于复杂导致不收敛、检验过多导致故事分散）。
+4. 用户的写作原则是"一篇只讲清楚一个核心点"。请判断 v0.2 的分析量是否已经冲淡了核心故事，哪些可以移到补充材料。
+
+意见写入 `docs/reviews/gemini-round-2.md`，推送分支 `gemini/plan-review-2` 并创建 PR。如果你认为方案已可定稿，请在"总体判断"里明确写"建议定稿"。
