@@ -56,7 +56,7 @@ temp/
 *.tmp
 
 # ===== 大文件：数据、模型权重、媒体（按需调整）=====
-data/raw/
+/data/raw/
 *.ckpt
 *.pt
 *.pth
@@ -68,7 +68,7 @@ data/raw/
 *.mp4
 
 # ===== 本项目：数据与中间产物（只上传代码和小结果表）=====
-data/
+/data/
 outputs/cache/
 outputs/models/
 *.parquet
