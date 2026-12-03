@@ -8,7 +8,7 @@
 secrets/
 credentials*.json
 
-# ===== AI 工具的私有状态 / 缓存 / 对话记录 =====
+# ===== AI 工具的私有状�?/ 缓存 / 对话记录 =====
 .codex/
 .claude/settings.local.json
 .cursor/*
@@ -48,15 +48,15 @@ coverage/
 npm-debug.log*
 yarn-error.log*
 
-# ===== 日志与临时文件 =====
+# ===== 日志与临时文�?=====
 *.log
 logs/
 tmp/
 temp/
 *.tmp
 
-# ===== 大文件：数据、模型权重、媒体（按需调整）=====
-data/raw/
+# ===== 大文件：数据、模型权重、媒体（按需调整�?====
+/data/raw/
 *.ckpt
 *.pt
 *.pth
@@ -67,8 +67,8 @@ data/raw/
 *.tar.gz
 *.mp4
 
-# ===== 本项目：数据与中间产物（只上传代码和小结果表）=====
-data/
+# ===== 本项目：数据与中间产物（只上传代码和小结果表�?====
+/data/
 outputs/cache/
 outputs/models/
 *.parquet
