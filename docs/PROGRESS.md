@@ -4,13 +4,13 @@
 
 ## 当前状态
 
-已完成 **T1b 垂直偏移正式诊断**（`gemini/T1b-vertical-offset`，待 Claude 审查），按预定判定树确定为“呈现几何误差（人人一致）”分支（全局仿射 `scale_y=0.970, dy=+66.0 px` + `0.5°` 容差为主分析，同步将逐人漂移校正与原始坐标+`1.0°`纳入 T7 稳健性）。正在推进 **T1c 元素分割管线选型与全量 1,980 张图分割**。
+已完成 **T1b 垂直偏移正式诊断**（PR #7）与 **T1c 元素分割管线选型与全量 1,980 张图分割**（PR #8）。**已到达关口 1b，停止推进 P2，等待 Claude 审查并合并 PR #7 与 PR #8**。
 
 ## 进行中（接力用，每次推送都要更新）
 
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
-| T1c | `gemini/T1c-segmentation` | gemini | 从 `gemini/T1b-vertical-offset` 切出分支，在 Colab T4 上运行 Rico/WebUI 基准选型与全量 1,980 张 UEyes 分割，提交 PR #8 后停在关口 1b 等 Claude 审查 | 2026-12-04 |
+| 关口 1b 审查 | `gemini/T1b-vertical-offset`, `gemini/T1c-segmentation` | claude | 审查合并 PR #7（T1b）与 PR #8（T1c）；通过后进入 P2（T2 元素特征、T3 语义标注、T4 整图拥挤度与深度显著性） | 2026-12-04 |
 
 ## 待办
 
@@ -22,7 +22,7 @@
 - [x] 关口 1：T0、T1 合并；三项重大发现的决定见 `docs/reviews/claude-gate1-review.md`
 - [x] 关口 1 讨论：已达成一致（2026-12-04）
 - [x] T1b：垂直偏移诊断（PR #7 待审查）
-- [ ] T1c：元素分割管线选型并跑完全部图像（关口，执行中）
+- [x] T1c：元素分割管线选型并跑完全部图像（PR #8 待审查）
 - [x] 方案 v1.0 用户确认（2026-12-03）
 - [ ] 伦理声明：确认学校对公开数据二次分析是否需要豁免（需用户确认）
 
@@ -36,6 +36,15 @@
 ---
 
 ## 工作记录
+
+### 2026-12-04 · gemini · gemini/T1c-segmentation
+- **完成**：
+  - 实现 `src/data/segmentation.py`（零 `cv2`/`statsmodels` 强依赖，纯 `numpy+scipy+skimage` CIEDE2000 显著性、多尺度拥挤代理与 Liang-Zeger 图像聚类稳健逻辑回归）、`scripts/run_t1c_segmentation.py` 与 5 项单元测试（`tests/test_segmentation.py`）；本地 `pytest`（24/24 通过）与 `ruff check .` 全绿。
+  - 在 Google Colab Tesla T4 上完成 Rico（`bevaya/RICO-WidgetCaptioning` 唯一屏幕叶节点，剔除 5/205 错位屏保留 200 图 / 3,004 元素）与 WebUI（`biglab/webui-7k-elements`，剔除 15/215 空渲染页保留 200 图 / 5,848 元素）合计 400 图 / 8,852 元素的候选 A（RapidOCR + OmniParser v2 + YuNet）vs 候选 B（RapidOCR + UIED + YuNet）评测：合并基准 `β_sal×clutter` A 为 `-0.0086`（95% 聚类 CI `[-0.0834, +0.0662]`, `p=0.821`）、B 为 `-0.0215`（95% CI `[-0.1169, +0.0738]`, `p=0.658`），CI 重叠且均贴近零，按 F1（A `25.21%` vs B `20.55%`）选定**候选 A 为主管线**，并保存检出概率模型至 `outputs/models/t1c_detection_prob_model.json`（供 T7 IPW）。
+  - 在 700 张分层 UEyes 图上完成跨管线一致率统计（`desktop` 250 图 `62.33%`、`poster` 250 图 `73.76%`、`mobile` 100 图 `71.43%`、`web` 100 图 `76.65%`，总计 `69.25%`）；用主管线跑完全部 1,980 张 UEyes 图像产出 **103,959 个元素**（`data/interim/ueyes_elements.parquet`，SHA-256 `b4c193c6...`，已校验下载至本地 D 盘）。
+  - 产出 `reports/T1c_segmentation.md`、2 张 CSV 汇总表、2 张视觉核验图与 `outputs/manifest/t1c_checksums.json`，提交 PR #8（base `gemini/T1b-vertical-offset`）。
+- **未完成**：已到达关口 1b，按 `docs/TASKS.md` 停止并等待 Claude 审查合并 PR #7（T1b）与 PR #8（T1c），未启动 P2。
+- **注意 / 坑**：`creative-graphic-design/Rico` 仅包含顶层容器（缺少 `Text`/`Text Button` 叶节点），已改用带完整递归 `semantic_annotations` 的 `bevaya/RICO-WidgetCaptioning`（1,265 张唯一屏，同时可供 T3 复用）；OmniParser v2 `icon_detect/model.pt` 许可证为 GNU AGPL-3.0，已在报告与清单如实披露。
 
 ### 2026-12-04 · gemini · gemini/T1b-vertical-offset
 - **完成**：

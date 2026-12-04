@@ -1,0 +1,22 @@
+{
+  "ueyes_elements.parquet": {
+    "pipeline": "candidate_a_omniparser",
+    "bytes": 3857925,
+    "sha256": "b4c193c69b7376598e29707e5c175c75a4dd4c9ae1dface3ada349642d6d4ffb",
+    "rows": 103959
+  },
+  "ueyes_elements_secondary.parquet": {
+    "pipeline": "candidate_b_uied",
+    "bytes": 1119250,
+    "sha256": "cf99d87ae5e3ee163cc65d271c0ee4cd497966194c1813ebdf594ffdcfcbc426",
+    "rows": 45502
+  },
+  "ueyes_rapidocr_boxes.parquet": {
+    "bytes": 587967,
+    "sha256": "f81ee9231b5acd4c237141708ea4fbd49c9348bdcb45c9d0b4aaafe9e3640010"
+  },
+  "t1c_detection_prob_model.json": {
+    "bytes": 3815,
+    "sha256": "58fcd0e602ffd19b9c7b60d07ef81c79ed2df04dca16933b667afce5df1c023c"
+  }
+}
