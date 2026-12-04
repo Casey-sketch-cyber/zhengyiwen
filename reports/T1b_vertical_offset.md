@@ -2,9 +2,9 @@
 
 - **执行日期**：2026-12-04
 - **执行环境**：Google Colab（Tesla T4 GPU，独立会话 `zhengyiwen-t1`）
-- **可复现脚本**：[run_t1b_vertical_offset.py](file:///d:/Agent-Project/zhegnyiwen/scripts/run_t1b_vertical_offset.py)、[vertical_offset.py](file:///d:/Agent-Project/zhegnyiwen/src/data/vertical_offset.py)
+- **可复现脚本**：[run_t1b_vertical_offset.py](../scripts/run_t1b_vertical_offset.py)、[vertical_offset.py](../src/data/vertical_offset.py)
 - **固定随机种子**：`42`
-- **参考标准**：[discussion-gate1.md](file:///d:/Agent-Project/zhegnyiwen/docs/reviews/discussion-gate1.md) 结论第 2 条与 [TASKS.md](file:///d:/Agent-Project/zhegnyiwen/docs/TASKS.md) T1b 验收项
+- **参考标准**：[discussion-gate1.md](../docs/reviews/discussion-gate1.md) 结论第 2 条与 [TASKS.md](../docs/TASKS.md) T1b 验收项
 
 ---
 
@@ -41,7 +41,7 @@
 
 ## 3. 检验 1：20 次同类跨图随机置换零分布检验
 
-在 `dy_screen ∈ [-60, -40, -20, -10, 0, 10, 20, 30, 40, 50, 60, 80, 100]` 屏幕像素网格上，每次置换将同类内所有图像的注视集合随机错排分配给另一张同类别图像（不保留自身配对），重复 20 次（固定种子 `42`），得到纯粹由“屏幕中心偏好 + 界面版式文字上下分布”产生的零分布命中率曲线。完整逐点数据见 [T1b_permutation_curve.csv](file:///d:/Agent-Project/zhegnyiwen/reports/T1b_permutation_curve.csv)。
+在 `dy_screen ∈ [-60, -40, -20, -10, 0, 10, 20, 30, 40, 50, 60, 80, 100]` 屏幕像素网格上，每次置换将同类内所有图像的注视集合随机错排分配给另一张同类别图像（不保留自身配对），重复 20 次（固定种子 `42`），得到纯粹由“屏幕中心偏好 + 界面版式文字上下分布”产生的零分布命中率曲线。完整逐点数据见 [T1b_permutation_curve.csv](T1b_permutation_curve.csv)。
 
 | 范围 | 峰值偏移 `dy_peak` (px) | `dy=0` 超额命中率 | 峰值超额命中率 | 真实增益 `real(peak) - real(0)` | 零分布增益 97.5% 上界 | 净偏移增益 `Δ_excess(peak)` | 判定 |
 |---|---|---|---|---|---|---|---|
@@ -57,7 +57,7 @@
 
 ## 4. 检验 2：逐参与者 2 折图像分组交叉拟合
 
-对全部 62 位参与者，按界面类别分层将图像随机划分为 2 折（确保同一张图绝不同时出现在训练集和测试集），分别在训练折上网格搜索最优屏幕纵向偏移 `dy ∈ [-60..+100]`（精细步长 5–10 px），取两折均值 `dy_mean` 作为该参与者的估计偏移。完整逐人明细见 [T1b_participant_offsets.csv](file:///d:/Agent-Project/zhegnyiwen/reports/T1b_participant_offsets.csv)。
+对全部 62 位参与者，按界面类别分层将图像随机划分为 2 折（确保同一张图绝不同时出现在训练集和测试集），分别在训练折上网格搜索最优屏幕纵向偏移 `dy ∈ [-60..+100]`（精细步长 5–10 px），取两折均值 `dy_mean` 作为该参与者的估计偏移。完整逐人明细见 [T1b_participant_offsets.csv](T1b_participant_offsets.csv)。
 
 - **合格参与者数**：62 / 62（100%）
 - **方向一致比例**：**96.8%（60/62 人 `dy_mean > 0`）**；91.9%（57/62 人 `dy_mean >= +20 px`）；仅 2 人为轻微负值/近零（最低 `-2.5 px`）
@@ -68,7 +68,7 @@
 
 ## 5. 检验 3：四模型留出命中率对比（2 折图像分组交叉验证）
 
-在完全相同的 2 折图像分组划分上（1,959 张图、300,148 条主动入界注视），通过 500 次按图像聚类的配对 Bootstrap 计算各模型留出命中率及模型间差值的 95% 置信区间。明细表见 [T1b_model_comparison.csv](file:///d:/Agent-Project/zhegnyiwen/reports/T1b_model_comparison.csv)。
+在完全相同的 2 折图像分组划分上（1,959 张图、300,148 条主动入界注视），通过 500 次按图像聚类的配对 Bootstrap 计算各模型留出命中率及模型间差值的 95% 置信区间。明细表见 [T1b_model_comparison.csv](T1b_model_comparison.csv)。
 
 | 模型 | 留出命中率 | 95% 图像聚类 Bootstrap CI | 相对基线增益 | 配对差值 95% CI | 拟合参数稳定性 |
 |---|---|---|---|---|---|

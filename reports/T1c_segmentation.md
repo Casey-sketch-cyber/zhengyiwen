@@ -2,9 +2,9 @@
 
 - **执行日期**：2026-12-04
 - **执行环境**：Google Colab（Tesla T4 GPU，独立会话 `zhengyiwen-t1`，总耗时 3,125.9 s）
-- **可复现脚本**：[run_t1c_segmentation.py](file:///d:/Agent-Project/zhegnyiwen/scripts/run_t1c_segmentation.py)、[segmentation.py](file:///d:/Agent-Project/zhegnyiwen/src/data/segmentation.py)
+- **可复现脚本**：[run_t1c_segmentation.py](../scripts/run_t1c_segmentation.py)、[segmentation.py](../src/data/segmentation.py)
 - **固定随机种子**：`42`
-- **参考标准**：[discussion-gate1.md](file:///d:/Agent-Project/zhegnyiwen/docs/reviews/discussion-gate1.md) 结论第 1、3 条与 [TASKS.md](file:///d:/Agent-Project/zhegnyiwen/docs/TASKS.md) T1c 验收项
+- **参考标准**：[discussion-gate1.md](../docs/reviews/discussion-gate1.md) 结论第 1、3 条与 [TASKS.md](../docs/TASKS.md) T1c 验收项
 
 ---
 
@@ -45,7 +45,7 @@
 
 ### 3.2 框级 F1、召回率与选择偏倚逻辑回归结果
 
-完整数值明细见 [T1c_benchmark_metrics.csv](file:///d:/Agent-Project/zhegnyiwen/reports/T1c_benchmark_metrics.csv)。
+完整数值明细见 [T1c_benchmark_metrics.csv](T1c_benchmark_metrics.csv)。
 
 | 基准 | 管线 | GT 数 | 预测数 | Precision | Recall | **F1 (IoU≥0.5)** | `β_sal×clutter` | 聚类 SE | **95% 图像聚类 CI** | `p` 值 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -83,7 +83,7 @@
 
 ## 5. 全量 1,980 张 UEyes 主管线分割分布（供 T5 制定过滤阈值）
 
-使用主管线（候选 A）对全部 **1,980 张 UEyes 图像**完成分割，产出 `data/interim/ueyes_elements.parquet`（**103,959 个元素**，每图汇总见 [T1c_image_element_summary.csv](file:///d:/Agent-Project/zhegnyiwen/reports/T1c_image_element_summary.csv)）。
+使用主管线（候选 A）对全部 **1,980 张 UEyes 图像**完成分割，产出 `data/interim/ueyes_elements.parquet`（**103,959 个元素**，每图汇总见 [T1c_image_element_summary.csv](T1c_image_element_summary.csv)）。
 
 ### 5.1 元素构成与每图元素数分布
 
