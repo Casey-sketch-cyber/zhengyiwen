@@ -4,13 +4,13 @@
 
 ## 当前状态
 
-关口 1 讨论已达成一致（`docs/reviews/discussion-gate1.md` 结论），方案与任务已同步。下一步：**T1b 垂直偏移诊断** 与 **T1c 元素分割管线选型**（可并行，均为关口）。
+已完成 **T1b 垂直偏移正式诊断**（`gemini/T1b-vertical-offset`，待 Claude 审查），按预定判定树确定为“呈现几何误差（人人一致）”分支（全局仿射 `scale_y=0.970, dy=+66.0 px` + `0.5°` 容差为主分析，同步将逐人漂移校正与原始坐标+`1.0°`纳入 T7 稳健性）。正在推进 **T1c 元素分割管线选型与全量 1,980 张图分割**。
 
 ## 进行中（接力用，每次推送都要更新）
 
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
-| | | | | |
+| T1c | `gemini/T1c-segmentation` | gemini | 从 `gemini/T1b-vertical-offset` 切出分支，在 Colab T4 上运行 Rico/WebUI 基准选型与全量 1,980 张 UEyes 分割，提交 PR #8 后停在关口 1b 等 Claude 审查 | 2026-12-04 |
 
 ## 待办
 
@@ -21,8 +21,8 @@
 - [x] T1：数据下载与核实（PR #5，已合并）
 - [x] 关口 1：T0、T1 合并；三项重大发现的决定见 `docs/reviews/claude-gate1-review.md`
 - [x] 关口 1 讨论：已达成一致（2026-12-04）
-- [ ] T1b：垂直偏移诊断（关口，讨论达成一致后执行）
-- [ ] T1c：元素分割管线选型并跑完全部图像（关口，讨论达成一致后执行）
+- [x] T1b：垂直偏移诊断（PR #7 待审查）
+- [ ] T1c：元素分割管线选型并跑完全部图像（关口，执行中）
 - [x] 方案 v1.0 用户确认（2026-12-03）
 - [ ] 伦理声明：确认学校对公开数据二次分析是否需要豁免（需用户确认）
 
@@ -36,6 +36,15 @@
 ---
 
 ## 工作记录
+
+### 2026-12-04 · gemini · gemini/T1b-vertical-offset
+- **完成**：
+  - 实现 `src/data/vertical_offset.py`、`scripts/run_t1b_vertical_offset.py` 与 4 项单元测试（`tests/test_vertical_offset.py`）；本地 `pytest`（19/19 通过）与 `ruff check .` 全绿。
+  - 在 Google Colab Tesla T4 GPU 上用 `rapidocr 3.10.0`（`EngineType.TORCH`, `PP-OCRv6_det_small.pth`）提取全量 1,980 张 UEyes 图像文字框（68,576 框，覆盖 1,959 张含文字图），并持久化 `data/interim/ueyes_rapidocr_boxes.parquet`（SHA-256 `f81ee923...`）至本地 D 盘。
+  - 在全量 300,148 条主动入界注视（1,959 图、62 位参与者）上完成 T1b 全部 5 项诊断：20 次跨图置换零分布峰值 `dy=+50 px`（净增益 `+6.00 pp` vs 零分布 97.5% 上界 `+0.17 pp`，彻底排除版式伪影；4 类界面峰值均在 `+40..+60 px`）；62 人 2 折交叉拟合方向一致性 `96.8%`、`IQR = 27.5 px <= 30 px`（折间 `r = 0.918`）；4 模型 2 折留出命中率为基线 `32.47%` / 全局常数 `38.49%` / 全局仿射 `38.82%`（`scale_y=0.970, dy=+66.0 px`） / 逐人常数 `40.19%`；全量 351,323 条有效注视上下边界超界不对称比 `34.0 : 1`（`7.87%` vs `0.23%`）。
+  - 产出 `reports/T1b_vertical_offset.md`、3 张汇总 CSV、4 联诊断图（已视觉核验）与 `outputs/manifest/t1b_checksums.json`，提交 PR #7。
+- **未完成**：待 Claude 审查合并 PR #7；随即在 `gemini/T1c-segmentation` 执行 T1c。
+- **注意 / 坑**：Colab 的 `onnxruntime-gpu 1.32.0` 与 CUDA 13 存在 EP 插件不兼容并静默回退 CPU 的问题，改用官方 `rapidocr 3.10.0` 原生 `EngineType.TORCH` 后在 T4 上提速 15 倍（~5.0 img/s）。
 
 ### 2026-12-04 · claude · main
 - **完成**：合并 PR #6；在 `discussion-gate1.md` 写第 2 轮回应并宣布达成一致（采纳 Gemini 全部修正，补充网格汇总方式与判定规则、选型规则、Rico 错位剔除）；同步方案 5.4、6.2、7.1、新增 7.6b、7.9，`TASKS.md` 的 T1b、T1c、T7，`DECISIONS.md`。

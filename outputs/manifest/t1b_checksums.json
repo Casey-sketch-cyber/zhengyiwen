@@ -1,0 +1,30 @@
+{
+  "task": "T1b",
+  "generated_at": "2026-12-04",
+  "files": {
+    "data/interim/ueyes_rapidocr_boxes.parquet": {
+      "bytes": 587967,
+      "sha256": "f81ee9231b5acd4c237141708ea4fbd49c9348bdcb45c9d0b4aaafe9e3640010"
+    },
+    "outputs/t1b/t1b_summary.json": {
+      "bytes": 16860,
+      "sha256": "907188c3e4173b82dc63340979a3d6c148d2bf35038279d8c1ea380be0dd507f"
+    },
+    "reports/T1b_participant_offsets.csv": {
+      "bytes": 2022,
+      "sha256": "5b588819028c99bc267aa5dd1302d6c77d89c4de05290e3709036ab375bfc1f8"
+    },
+    "reports/T1b_permutation_curve.csv": {
+      "bytes": 11050,
+      "sha256": "b17efd0852024246fc3749b78a90d2895429e31ec7f692371e70f8d432c0281e"
+    },
+    "reports/T1b_model_comparison.csv": {
+      "bytes": 1054,
+      "sha256": "93da84913a32e3fd0e895df4ced2c81ed279c59f6193fc0e66a87b3a51a470fb"
+    },
+    "reports/figures/T1b_vertical_offset_diagnostics.png": {
+      "bytes": 309727,
+      "sha256": "28e66d52c2c944052a316e442a7373a8bcfc4f47e196e4f42aa11efb139c5a3b"
+    }
+  }
+}
