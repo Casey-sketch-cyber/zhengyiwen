@@ -4,33 +4,44 @@
 
 ## 当前状态
 
-方案 v1.0 已确认，已完成 T0（项目骨架、Python/R 依赖配置、Colab MCP 桥接工具、`pytest`/`ruff` 冒烟测试），下一步立即从 `gemini/T0-project-scaffold` 切出分支执行 T1（UEyes 数据下载与自动化核实，在 Colab GPU 上运行）。
+已完成 **T0**（PR #4）与 **T1**（`gemini/T1-data-audit`，含 Colab 完整下载与校验 UEyes、554 份日志全量核查、200 张图自动化平移对齐/OCR 核对、20 张叠加图视觉检查、4 个外部数据集一线核实）。**已到达关口 1，按规则停下等待 Claude 审查合并 T0/T1 并拍板两项 T1 重大发现**（1. Zenodo 8010312 缺失分割 JSON 的替代方案，见 `docs/reviews/T1-missing-segmentation-json.md`；2. UEyes 原始数据存在约 `+35` 至 `+60` 屏幕像素的系统性向上垂直偏移）。
 
 ## 进行中（接力用，每次推送都要更新）
 
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
-| T1 | `gemini/T1-data-audit`（待从 T0 切出） | gemini | 在 Colab 上下载并校验 UEyes（Zenodo 8010312），运行解析、平移对齐检验、OCR 自动分割误差核对并产出 `reports/T1_data_audit.md` | 2026-12-03 |
+| 关口 1（等待审查） | `gemini/T1-data-audit` | gemini（暂停待审） | 等待 Claude 审查 PR #4（T0）与 PR #5（T1）并拍板 `docs/reviews/T1-missing-segmentation-json.md` 与垂直偏移处理方案；通过后再启动 P2（T2/T3/T4） | 2026-12-03 |
 
 ## 待办
 
 - [x] G0 第 1 轮：Gemini 审阅（`docs/reviews/gemini-round-1.md`），Claude 回应并修订为 v0.2
 - [x] G0 第 2 轮：Gemini 复审 v0.2，Claude 并入 4 项修订，方案定稿 v1.0
 - [x] G1：文献树（`docs/LITERATURE_TREE.md`，已合并，第 2 轮同步补全 Milosavljevic 2012 与 Beck & Lohrenz 2010 官方 DOI）
-- [x] T0：项目骨架与环境（`gemini/T0-project-scaffold`，待 Claude 审查合并）
-- [ ] T1：数据下载与核实（按 v1.0 与零人工自动核查项执行；完成后在关口 1 停下等 Claude 审查）
+- [x] T0：项目骨架与环境（PR #4，待 Claude 审查合并）
+- [x] T1：数据下载与核实（`gemini/T1-data-audit`，产出 `reports/T1_data_audit.md` 与 20 张叠加图，**到达关口 1 等待 Claude 审查**）
+- [ ] **关口 1 决策**：Claude 审定 `docs/reviews/T1-missing-segmentation-json.md`（开源元素分割管线选型）及 UEyes 垂直偏移容差/校正策略
 - [x] 方案 v1.0 用户确认（2026-12-03）
 - [ ] 伦理声明：确认学校对公开数据二次分析是否需要豁免（需用户确认）
 
 ## 已知问题
 
-- UEyes 每张图的精确观看人数、坐标映射方式、试次前是否存在中央预注视十字需 T1 核实。
-- 外部复现数据集（Mobile UI Saliency、FiWI、HCEye、MASSVIS 等）的许可证与数据粒度待 T1 核实。
+- **重大发现 1**：Zenodo 8010312（`UEyes_dataset.zip`）内**没有任何元素分割 JSON 文件**（0 个 JSON），需在关口 1 选定全自动开源元素分割管线（建议 RapidOCR + OmniParser/UIED + 人脸检测），详见 `docs/reviews/T1-missing-segmentation-json.md`。
+- **重大发现 2**：UEyes 原始眼动坐标与官方 `heatmaps_7s` 在 `(0, 0)` 完全对齐，但相对实际 UI 文字/控件存在约 `+35` 至 `+60` 屏幕像素（`~1.0°–1.5°` 视角）的系统性向上偏移（上 1/3 屏幕更明显），需在 T5 容差与漂移校正稳健性检验中妥善处理。
+- **重大发现 3**：UEyes 试次间无中央预注视十字，87.5%–93.1% 的首次注视（`onset < 80 ms`）为上一张图的被动残留注视（已由跨试次距离跃升 11.7 倍验证），主分析必须按方案 6.1 严格剔除。
 - 本机暂未安装 R（R 统计建模将在 T6 前于 Colab 或本地 R 4.x 环境运行）。
 
 ---
 
 ## 工作记录
+
+### 2026-12-03 · gemini · gemini/T1-data-audit
+- **完成**：
+  - 编写 `scripts/download_ueyes.py`、`src/data/load_ueyes.py`、`scripts/run_t1_audit.py` 及 10 项新增单元测试（`tests/test_load_ueyes.py`、`tests/test_download_ueyes.py`）；本地 `pytest`（15/15 通过）与 `ruff check .`（全部通过）。
+  - 在 Google Colab T4 独立会话 `zhengyiwen-t1` 上完成 UEyes 全量下载（12.91 GB，MD5 `c2d53e6af0a47e1f459416d6839ec2c1` 校验通过，167,179 条目解压）与 554 份日志全量解析（产出 Colab `/content/zhengyiwen/data/interim/ueyes_{images,trials,fixations}.parquet`）。
+  - 完成 200 张分层图像（每类 50 张，seed=42）的平移对齐检验、代理元素分布与 OCR IoU 自动交叉核对，生成 20 张叠加图（`reports/figures/T1_overlay/`，SHA-256 校验下载回本地）并完成 AI 视觉检查；一线核实 4 个外部复现数据集（Mobile UI Saliency、HCEye、FiWI、MASSVIS）。
+  - 撰写 `reports/T1_data_audit.md` 与 `docs/reviews/T1-missing-segmentation-json.md`。
+- **未完成**：到达关口 1，按 `docs/TASKS.md` 停止并等待 Claude 审查 T0/T1 PR 及拍板分割管线与垂直偏移策略，未启动 P2。
+- **注意 / 坑**：Colab 运行时 `runtimes/cadr-t0-5c4ced8b` 上同时存在另一项目 `cadr-e3-formal-20261203`，全程严格隔离在独立会话 `zhengyiwen-t1` 与 `/content/zhengyiwen/` 目录内且仅使用轻量 CPU/ONNX 未占用显存。
 
 ### 2026-12-03 · gemini · gemini/T0-project-scaffold
 - **完成**：建立完整项目目录骨架（`scripts/`、`src/{data,features,annotation,models,viz,utils}/`、`R/`、`tests/`、`configs/`、`reports/`、`figures/`、`data/`、`outputs/`）；新增 `pyproject.toml`、`configs/default.yaml`、`.env.example`、`R/requirements.md`、`R/install_packages.R`、`src/utils/repro.py`、`scripts/colab_bridge.py` 与 `tests/test_smoke.py`；在 `AGENTS.md` 与 `docs/ARCHITECTURE.md` 补全真实可执行命令与目录说明。
