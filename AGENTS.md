@@ -26,12 +26,16 @@
 - R 4.x：GLMM（`lme4` / `glmmTMB`）、边际效应（`emmeans` / `marginaleffects`）。
 - 计算资源：GPU 训练与推理按用户指示优先在 Colab（通过 Colab MCP）上执行；用户另有指示时以最新指示为准。时间和算力充足，不要为省算力降低方案质量。长任务必须分片、可断点续跑，产出文件记录校验和。
 
-## 环境与命令（T0 完成后替换为真实命令）
+## 环境与命令（T0 已落实）
 
-- 安装依赖：`待 T0 补充`
-- 下载数据：`python scripts/download_ueyes.py`
-- 运行测试：`pytest`（每次改完代码都必须运行并通过）
-- 代码检查：`ruff check .`
+- 创建虚拟环境并安装核心与开发依赖：
+  - Windows PowerShell：`python -m venv .venv && .\.venv\Scripts\python.exe -m pip install -e ".[dev]"`
+  - Linux / Colab：`pip install -e ".[dev]"`（需要 ML / 视觉依赖时附加 `.[ml,vision]`）
+- 安装 R 统计包：`Rscript R/install_packages.R`（详见 `R/requirements.md`）
+- 检查 Colab MCP 连通性：`python -B scripts/colab_bridge.py check`（需按 `.env.example` 设置环境变量）
+- 下载数据：`python scripts/download_ueyes.py`（T1 实现）
+- 运行测试：`.\.venv\Scripts\pytest.exe`（Linux/Colab 下为 `pytest`，每次改完代码都必须运行并通过）
+- 代码检查：`.\.venv\Scripts\ruff.exe check .`（Linux/Colab 下为 `ruff check .`）
 - 一键复现主分析：`待 T6 补充`
 
 ## 目录结构

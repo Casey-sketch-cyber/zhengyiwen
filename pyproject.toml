@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zhengyiwen"
+version = "0.1.0"
+description = "界面设计特征如何驱动视觉注意：UEyes 眼动数据与可解释机器学习分析代码库"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "pillow>=10.2",
+    "pyarrow>=15.0",
+    "pyyaml>=6.0",
+    "requests>=2.31",
+    "scikit-image>=0.22",
+    "scikit-learn>=1.4",
+    "scipy>=1.12",
+    "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+ml = [
+    "lightgbm>=4.3",
+    "shap>=0.45",
+]
+vision = [
+    "opencv-python-headless>=4.9",
+    "easyocr>=1.7",
+]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = ["data", "outputs", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+ignore = ["E501"]

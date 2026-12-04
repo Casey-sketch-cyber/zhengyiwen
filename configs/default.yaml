@@ -1,0 +1,48 @@
+# 项目全局默认配置（方案 v1.0）
+# 任何模型、超参数、窗口与随机种子均集中于此或专用配置文件，不得只存在于对话中。
+
+project:
+  name: zhengyiwen
+  plan_version: "1.0"
+  seed: 42
+
+ueyes:
+  zenodo_record_id: 8010312
+  expected_md5: "c2d53e6af0a47e1f459416d6839ec2c1"
+  display_width_px: 1920
+  display_height_px: 1200
+  sampling_hz: 60
+  viewing_duration_sec: 7.0
+  ui_types:
+    - webpage
+    - desktop
+    - mobile
+    - poster
+
+time_slices:
+  # 互斥时间片边界（秒）：0-0.5, 0.5-1.0, 1.0-3.0, 3.0-7.0
+  edges_sec: [0.0, 0.5, 1.0, 3.0, 7.0]
+  labels: ["0-0.5s", "0.5-1s", "1-3s", "3-7s"]
+  # 被动初始停留剔除默认阈值（毫秒），T5 前依据 T1 首次注视潜伏期分布冻结
+  default_passive_onset_ms: 80.0
+
+features:
+  # 局部对比外扩环带宽度（占图像短边比例）
+  ring_width_ratios: [0.02, 0.04, 0.08]
+  primary_ring_width_ratio: 0.04
+  # 注视判定容差（视角，度）
+  gaze_tolerance_deg: [0.0, 0.5, 1.0]
+  primary_gaze_tolerance_deg: 0.5
+
+stats:
+  # H3c 先验最小感兴趣效应量（cloglog 对数风险比尺度，T5 冻结）
+  h3c_equivalence_bound: 0.03
+  h3c_sensitivity_bound: 0.05
+
+colab:
+  # 远端 Colab MCP 推荐硬件分配（实际申请前通过 specs 核对资格）
+  t1_data_audit_accelerator: "T4"
+  t1_data_audit_shape: "SHAPE_HIGHMEM"
+  t3_vlm_accelerator: "A100"
+  t3_vlm_shape: "SHAPE_HIGHMEM"
+  remote_root: "content/zhengyiwen"
