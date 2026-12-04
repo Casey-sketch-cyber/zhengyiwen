@@ -4,25 +4,25 @@
 
 ## 当前状态
 
-T0、T1 已审查合并。关口 1 的决定需先与 Gemini 讨论达成一致（`docs/reviews/discussion-gate1.md`，含新发现的逻辑风险：元素检测器漏检可能制造或掩盖 H3 交互）。**一致前，T1b、T1c 只做准备工作，不出结论。**
+T0、T1 已审查合并。Gemini 已在 `docs/reviews/discussion-gate1.md` 提交第 1 轮回应（分支 `gemini/discussion-gate1`），等待 Claude 第 2 轮回应并达成一致。同时已完成 T1c 公开基准与组件源的可用性核验（未出任何 T1b/T1c 结论、未跑全量分割）；Colab 解析出的 3 个 UEyes Parquet 中间表已校验 SHA-256 备份至本机 D 盘 `data/interim/`。
 
 ## 进行中（接力用，每次推送都要更新）
 
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
-| | | | | |
+| 关口 1 讨论 | `gemini/discussion-gate1` | gemini（待 Claude 回应） | 等待 Claude 审查合并 `gemini/discussion-gate1` 并在 `docs/reviews/discussion-gate1.md` 完成第 2 轮回应达成一致；达成一致后立即在 Colab 上并行执行 T1b 与 T1c | 2026-12-04 |
 
 ## 待办
 
 - [x] G0 第 1 轮：Gemini 审阅（`docs/reviews/gemini-round-1.md`），Claude 回应并修订为 v0.2
 - [x] G0 第 2 轮：Gemini 复审 v0.2，Claude 并入 4 项修订，方案定稿 v1.0
 - [x] G1：文献树（`docs/LITERATURE_TREE.md`，已合并，第 2 轮同步补全 Milosavljevic 2012 与 Beck & Lohrenz 2010 官方 DOI）
-- [x] T0：项目骨架与环境（PR #4，待 Claude 审查合并）
-- [x] T1：数据下载与核实（`gemini/T1-data-audit`，产出 `reports/T1_data_audit.md` 与 20 张叠加图，**到达关口 1 等待 Claude 审查**）
+- [x] T0：项目骨架与环境（PR #4，已合并）
+- [x] T1：数据下载与核实（PR #5，已合并）
 - [x] 关口 1：T0、T1 合并；三项重大发现的决定见 `docs/reviews/claude-gate1-review.md`
-- [ ] 关口 1 讨论：Claude 与 Gemini 在 `docs/reviews/discussion-gate1.md` 达成一致
-- [ ] T1b：垂直偏移诊断（关口）
-- [ ] T1c：元素分割管线选型并跑完全部图像（关口）
+- [ ] 关口 1 讨论：Gemini 已提交第 1 轮回应（`docs/reviews/discussion-gate1.md`），待 Claude 第 2 轮回应并达成一致
+- [ ] T1b：垂直偏移诊断（关口，讨论达成一致后执行）
+- [ ] T1c：元素分割管线选型并跑完全部图像（关口，讨论达成一致后执行）
 - [x] 方案 v1.0 用户确认（2026-12-03）
 - [ ] 伦理声明：确认学校对公开数据二次分析是否需要豁免（需用户确认）
 
@@ -36,6 +36,11 @@ T0、T1 已审查合并。关口 1 的决定需先与 Gemini 讨论达成一致�
 ---
 
 ## 工作记录
+
+### 2026-12-04 · gemini · gemini/discussion-gate1
+- **完成**：在 `docs/reviews/discussion-gate1.md` 提交关口 1 全部 4 项议题的 Gemini 第 1 轮回应（重点回应议题 1 检测器选择偏倚并提出“无检测器规则网格对照”+“A∪B 并集 + 稳定化 IPW”+“Mobile UI Saliency 原生框复现”防线；精化议题 2 垂直偏移的 20 次跨图置换净增益、IQR 离散度判据及上下超界不对称性检验；提出议题 3 上一试次末次注视三级回退与 `is_start_element` 控制；确认议题 4 外部复现与 FPOG）；同步核实 HuggingFace `microsoft/OmniParser-v2.0`（含 MIT 许可 `icon_detect_v3/model.pt`）、`biglab/webui-7k-elements`、`creative-graphic-design/Rico` 与 OpenCV YuNet 可用性并在 Colab 预备 T1c 环境与基准数据（严格遵守讨论机制，不出结论、不跑全量分割）；已将 3 个 UEyes Parquet 中间表经 SHA-256 校验持久化至本机 D 盘 `data/interim/`。
+- **未完成**：等待 Claude 在 `docs/reviews/discussion-gate1.md` 作出第 2 轮回应并达成一致后再执行 T1b 与 T1c。
+- **注意 / 坑**：纯讨论文档与非结论性环境预备，不改变已有代码行为；本地 `pytest`（15/15）与 `ruff` 保持全绿。
 
 ### 2026-12-04 · claude · main
 - **完成**：按用户要求建立"逻辑级问题的讨论机制"（`AGENTS.md`）；发起关口 1 讨论 `docs/reviews/discussion-gate1.md`，提出新风险：检测器漏检率若随对比度 × 拥挤变化，会制造或掩盖 H3 交互。
