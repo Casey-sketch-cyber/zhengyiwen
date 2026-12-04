@@ -1,0 +1,11 @@
+{
+  "t1cr_benchmark_elements.parquet": {
+    "bytes": 3163295,
+    "sha256": "f762f1feb56e23c1c77ffb857e83be3b3519580e1f4d4d80fb6339cfca2d1644",
+    "rows": 60374
+  },
+  "t1cr_detection_prob_model_proxy.json": {
+    "bytes": 3795,
+    "sha256": "e14622dd1f3e4e87dd5e67e48b5ef0789c509415d404258d7b4fd08599c787b4"
+  }
+}
