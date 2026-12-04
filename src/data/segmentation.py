@@ -228,6 +228,129 @@ def match_boxes_iou(
     }
 
 
+def match_boxes_coverage(
+    gt_boxes: np.ndarray,
+    pred_boxes: np.ndarray,
+    contain_threshold: float = 0.80,
+) -> dict[str, Any]:
+    """覆盖口径匹配：预测框中心落在真值框内，且预测框 >= contain_threshold (80%) 面积在真值框内。
+
+    返回逐 GT 检出布尔向量（至少存在 1 个满足条件的预测框即算检出）、召回率与命中预测比例。
+    """
+    gt = np.asarray(gt_boxes, dtype=np.float64).reshape(-1, 4)
+    pr = np.asarray(pred_boxes, dtype=np.float64).reshape(-1, 4)
+    n_gt = len(gt)
+    n_pr = len(pr)
+    gt_detected = np.zeros(n_gt, dtype=bool)
+    pred_matched = np.zeros(n_pr, dtype=bool)
+
+    if n_gt == 0 or n_pr == 0:
+        return {
+            "n_gt": n_gt,
+            "n_pred": n_pr,
+            "n_gt_detected": 0,
+            "n_pred_matched": 0,
+            "recall": 0.0,
+            "pred_coverage_precision": 0.0,
+            "gt_detected": gt_detected,
+        }
+
+    # 预测框中心坐标 (M,)
+    cx = 0.5 * (pr[:, 0] + pr[:, 2])
+    cy = 0.5 * (pr[:, 1] + pr[:, 3])
+    # center_in_gt 形状 (N_gt, M_pred)
+    center_in = (
+        (cx[None, :] >= gt[:, None, 0])
+        & (cx[None, :] <= gt[:, None, 2])
+        & (cy[None, :] >= gt[:, None, 1])
+        & (cy[None, :] <= gt[:, None, 3])
+    )
+    # pred 被 gt 覆盖比例: compute_containment_matrix(pr, gt) 形状 (M_pred, N_gt)，转置为 (N_gt, M_pred)
+    pred_in_gt = compute_containment_matrix(pr, gt).T >= contain_threshold
+    valid = center_in & pred_in_gt
+
+    gt_detected = valid.any(axis=1)
+    pred_matched = valid.any(axis=0)
+    n_det = int(gt_detected.sum())
+    n_pm = int(pred_matched.sum())
+    return {
+        "n_gt": n_gt,
+        "n_pred": n_pr,
+        "n_gt_detected": n_det,
+        "n_pred_matched": n_pm,
+        "recall": float(n_det / n_gt) if n_gt > 0 else 0.0,
+        "pred_coverage_precision": float(n_pm / n_pr) if n_pr > 0 else 0.0,
+        "gt_detected": gt_detected,
+    }
+
+
+def screen_deg_to_px(
+    deg: float,
+    screen_w: int = 1920,
+    screen_width_cm: float = 51.8,
+    viewing_dist_cm: float = 60.0,
+) -> float:
+    """将视角（度）换算为 UEyes 实验显示器（24 寸 16:10 宽 51.8 cm、60 cm 视距、1920 px）的屏幕像素半径。"""
+    if deg <= 0.0:
+        return 0.0
+    cm = viewing_dist_cm * float(np.tan(np.radians(deg)))
+    return float(cm * (screen_w / screen_width_cm))
+
+
+def image_tolerance_px_from_deg(
+    deg: float,
+    img_w: int,
+    img_h: int,
+    screen_w: int = 1920,
+    screen_h: int = 1200,
+) -> float:
+    """将视角容差（度）按 UEyes 等比适配规则换算为当前图像坐标系的像素容差半径。"""
+    scr_px = screen_deg_to_px(deg, screen_w=screen_w)
+    if scr_px <= 0.0:
+        return 0.0
+    screen_ratio = screen_w / screen_h
+    image_ratio = img_w / img_h
+    size_y = float(img_h) if screen_ratio >= image_ratio else (img_w / screen_w) * screen_h
+    return float(scr_px * (size_y / float(screen_h)))
+
+
+def points_hit_any_box_with_tolerance(
+    pts_xy: np.ndarray,
+    boxes: np.ndarray,
+    tol_px: float = 0.0,
+) -> np.ndarray:
+    """判定每个注视点是否落在任意元素框内或距框边界的欧氏距离 <= tol_px。"""
+    pts = np.asarray(pts_xy, dtype=np.float64).reshape(-1, 2)
+    b = np.asarray(boxes, dtype=np.float64).reshape(-1, 4)
+    if len(pts) == 0:
+        return np.zeros((0,), dtype=bool)
+    if len(b) == 0:
+        return np.zeros((len(pts),), dtype=bool)
+
+    px = pts[:, None, 0]
+    py = pts[:, None, 1]
+    dx = np.maximum(np.maximum(b[None, :, 0] - px, 0.0), px - b[None, :, 2])
+    dy = np.maximum(np.maximum(b[None, :, 1] - py, 0.0), py - b[None, :, 3])
+    dist_sq = dx * dx + dy * dy
+    return (dist_sq <= (tol_px * tol_px + 1e-12)).any(axis=1)
+
+
+def compute_union_box_area_ratio(boxes: np.ndarray, img_w: int, img_h: int) -> float:
+    """用精确像素掩码计算所有元素框并集覆盖整张图像的面积比例（不重复计算重叠区域）。"""
+    b = np.asarray(boxes, dtype=np.float64).reshape(-1, 4)
+    if len(b) == 0 or img_w <= 0 or img_h <= 0:
+        return 0.0
+    mask = np.zeros((img_h, img_w), dtype=bool)
+    for x1, y1, x2, y2 in b:
+        ix1 = int(np.clip(np.floor(x1), 0, img_w))
+        iy1 = int(np.clip(np.floor(y1), 0, img_h))
+        ix2 = int(np.clip(np.ceil(x2), 0, img_w))
+        iy2 = int(np.clip(np.ceil(y2), 0, img_h))
+        if ix2 > ix1 and iy2 > iy1:
+            mask[iy1:iy2, ix1:ix2] = True
+    return float(mask.mean())
+
+
 def compute_pipeline_agreement(
     boxes_a: np.ndarray,
     boxes_b: np.ndarray,
@@ -318,9 +441,18 @@ def ciede2000_vectorized(lab1: np.ndarray, lab2: np.ndarray) -> np.ndarray:
 
 
 def bgr_to_cielab_float(img_bgr: np.ndarray) -> np.ndarray:
-    """把 BGR uint8 图像转换为标准 float64 CIELAB（D65, L* in [0,100], a*,b* in [-128,127]）。"""
-    rgb = img_bgr[:, :, ::-1].astype(np.float64) / 255.0
-    return np.asarray(rgb2lab(rgb), dtype=np.float64)
+    """把 BGR uint8 图像转换为标准 float64 CIELAB（D65, L* in [0,100], a*,b* in [-128,127]）。
+
+    若环境已安装 OpenCV 则优先走 C++ SIMD 快路径，否则无痛回退 `skimage.color.rgb2lab`。
+    """
+    try:
+        import cv2
+
+        rgb_f32 = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
+        return cv2.cvtColor(rgb_f32, cv2.COLOR_RGB2LAB).astype(np.float64)
+    except ImportError:
+        rgb = img_bgr[:, :, ::-1].astype(np.float64) / 255.0
+        return np.asarray(rgb2lab(rgb), dtype=np.float64)
 
 
 def _integral_2d(arr: np.ndarray) -> np.ndarray:

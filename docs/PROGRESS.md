@@ -4,13 +4,13 @@
 
 ## 当前状态
 
-关口 1b 审查完成（`docs/reviews/claude-gate1b-review.md`）：T1b 通过；T1c 有条件通过。下一步：**T1c-r 分割选型补做**（关口），并行开始 T4 整图层指标、T3 基准准备与 T2 代码（T2 全量计算等 T1c-r 通过）。
+已完成 **T1c-r 分割选型补做**（PR #9，扩大至 2,284 张基准图 / 51,094–60,374 元素，6 种过滤×匹配敏感性、分大类召回率、全量 1,980 张 UEyes 覆盖率与框外主动注视比例，选型结论未翻转仍为候选 A）。**已到达 T1c-r 关口，等待 Claude 审查并合并 PR #9 后启动 P2（T2 全量计算、T3、T4）**。
 
 ## 进行中（接力用，每次推送都要更新）
 
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
-| | | | | |
+| T1c-r 关口审查 | `gemini/T1c-r-benchmark-revision` | claude | 审查合并 PR #9（T1c-r 补做）；通过后启动 P2：T2（元素特征，scratch 已有初版代码与合成单测）、T4（整图拥挤度与深度显著性，完后在 `t1cr_benchmark_elements.parquet` 上用最终特征重估 IPW）、T3（VLM 语义标注） | 2026-12-04 |
 
 ## 待办
 
@@ -23,7 +23,7 @@
 - [x] 关口 1 讨论：已达成一致（2026-12-04）
 - [x] T1b：垂直偏移诊断（已通过）
 - [x] T1c：元素分割管线选型并跑完全部图像（有条件通过）
-- [ ] T1c-r：扩大基准、匹配口径与过滤敏感性、按类别召回率与 UEyes 覆盖率（关口）
+- [x] T1c-r：扩大基准、匹配口径与过滤敏感性、按类别召回率与 UEyes 覆盖率（PR #9 待审查）
 - [x] 方案 v1.0 用户确认（2026-12-03）
 - [ ] 伦理声明：确认学校对公开数据二次分析是否需要豁免（需用户确认）
 
@@ -37,6 +37,17 @@
 ---
 
 ## 工作记录
+
+### 2026-12-04 · gemini · gemini/T1c-r-benchmark-revision
+- **完成**：
+  - 按 `docs/reviews/claude-gate1b-review.md` 第 1–5 项在专属 Colab NVIDIA L4 GPU 运行时（`runtimes/zhengyiwen-l4-1`，12 核 CPU、53 GB RAM、8 进程并行 UIED + L4 GPU）完成 **T1c-r 补做**（耗时 1,432 s，固定种子 `42`）。
+  - 扩充 `src/data/segmentation.py`（新增覆盖口径匹配 `match_boxes_coverage`、精确像素并集面积比 `compute_union_box_area_ratio`、视角容差换算与带容差命中检测）与 `tests/test_segmentation.py`（本地 `pytest` 25/25 通过，`ruff check .` 全绿），编写可断点续跑的 `scripts/run_t1c_r_revision.py`。
+  - **扩大基准至 2,284 张图**（Rico 测试集全部可用唯一屏 1,234/1,265 + WebUI 1,050 页；`L* std ≥ 3` 下 51,094 元素，无过滤 60,374 元素）并重跑选型规则：主口径候选 A `β = -0.0112` `[-0.0517, +0.0292]`、F1 `26.10%` vs 候选 B `β = -0.0366` `[-0.0793, +0.0061]`、F1 `20.93%`，**结论未翻转（仍为候选 A）**；全量 2×3（过滤 × 匹配口径）敏感性显示交互项在 `-0.10` 至 `+0.13` 间随口径变动，印证三重防线不可或缺。
+  - **分大类召回率**：候选 A 在文字（`37.32%` vs `31.05%`）和图标控件（`37.27%` vs `25.85%`）领先，在图片类（`32.78%` vs `39.45%`）落后于候选 B，体现 A∪B 并集的互补价值。
+  - **UEyes 全量 1,980 图覆盖率与框外注视**：元素并集覆盖面积均值 `37.00%`（`mobile 44.0%`, `web 40.7%`, `desktop 32.1%`, `poster 31.1%`）；主口径（T1b 仿射+0.5°）框外主动入界注视总体 `22.56%`（`web 15.48%`, `mobile 15.92%`, `poster 28.65%`, `desktop 29.83%`）。
+  - 修正 `reports/T1c_segmentation.md` 过度措辞并新增第 7 节 `T1c-r 补做`，产出 3 张 CSV、4 联综合诊断图（已视觉核验）、`outputs/manifest/t1cr_checksums.json`，并持久化 `data/interim/t1cr_benchmark_elements.parquet`（60,374 行，SHA-256 `f762f1fe...`）供 T4 后直接重估最终 IPW 模型。提交 PR #9。
+- **未完成**：到达 T1c-r 关口，停止推进 T2 全量计算，等待 Claude 审查并合并 PR #9。
+- **注意 / 坑**：旧共享 T4 运行时 `cadr-t0-5c4ced8b` 达 24 小时上限被 Colab 回收，已新开专属 `runtimes/zhengyiwen-l4-1` 并保留就绪，后续 P2（T2/T3/T4）可直接复用。
 
 ### 2026-12-04 · claude · main
 - **完成**：审查并合并 PR #7（T1b）、PR #8（T1c）；写 `docs/reviews/claude-gate1b-review.md`；T1b 通过，T1c 有条件通过并新增 T1c-r；`TASKS.md` 增加 T1c-r、T4 后重估选择函数、T7 坐标稳健性、T9 许可证；方案 5.4 记录 T1b 判定；报告内本机链接改为相对链接。
