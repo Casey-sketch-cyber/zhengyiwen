@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-T0、T1 已审查合并（关口 1 通过，结论见 `docs/reviews/claude-gate1-review.md`）。下一步：**T1b 垂直偏移诊断** 与 **T1c 元素分割管线选型**（可并行，均为关口），通过后进入 P2。
+T0、T1 已审查合并。关口 1 的决定需先与 Gemini 讨论达成一致（`docs/reviews/discussion-gate1.md`，含新发现的逻辑风险：元素检测器漏检可能制造或掩盖 H3 交互）。**一致前，T1b、T1c 只做准备工作，不出结论。**
 
 ## 进行中（接力用，每次推送都要更新）
 
@@ -20,6 +20,7 @@ T0、T1 已审查合并（关口 1 通过，结论见 `docs/reviews/claude-gate1
 - [x] T0：项目骨架与环境（PR #4，待 Claude 审查合并）
 - [x] T1：数据下载与核实（`gemini/T1-data-audit`，产出 `reports/T1_data_audit.md` 与 20 张叠加图，**到达关口 1 等待 Claude 审查**）
 - [x] 关口 1：T0、T1 合并；三项重大发现的决定见 `docs/reviews/claude-gate1-review.md`
+- [ ] 关口 1 讨论：Claude 与 Gemini 在 `docs/reviews/discussion-gate1.md` 达成一致
 - [ ] T1b：垂直偏移诊断（关口）
 - [ ] T1c：元素分割管线选型并跑完全部图像（关口）
 - [x] 方案 v1.0 用户确认（2026-12-03）
@@ -35,6 +36,9 @@ T0、T1 已审查合并（关口 1 通过，结论见 `docs/reviews/claude-gate1
 ---
 
 ## 工作记录
+
+### 2026-12-04 · claude · main
+- **完成**：按用户要求建立"逻辑级问题的讨论机制"（`AGENTS.md`）；发起关口 1 讨论 `docs/reviews/discussion-gate1.md`，提出新风险：检测器漏检率若随对比度 × 拥挤变化，会制造或掩盖 H3 交互。
 
 ### 2026-12-04 · claude · main
 - **完成**：审查合并 PR #4（T0）、PR #5（T1）；修复 `.gitignore` 乱码；关口 1 决定写入 `docs/reviews/claude-gate1-review.md`；方案更新（5.1 更正分割 JSON、5.2 外部数据、5.4 容差与校正规则、6.2 新增 `dist_to_start`、7.9 稳健性项）；`TASKS.md` 新增 T1b、T1c 与数据持久化要求；`DECISIONS.md` 记录 5 项决定。
