@@ -4,13 +4,13 @@
 
 ## 当前状态
 
-已完成 **T0**（PR #4）与 **T1**（`gemini/T1-data-audit`，含 Colab 完整下载与校验 UEyes、554 份日志全量核查、200 张图自动化平移对齐/OCR 核对、20 张叠加图视觉检查、4 个外部数据集一线核实）。**已到达关口 1，按规则停下等待 Claude 审查合并 T0/T1 并拍板两项 T1 重大发现**（1. Zenodo 8010312 缺失分割 JSON 的替代方案，见 `docs/reviews/T1-missing-segmentation-json.md`；2. UEyes 原始数据存在约 `+35` 至 `+60` 屏幕像素的系统性向上垂直偏移）。
+T0、T1 已审查合并（关口 1 通过，结论见 `docs/reviews/claude-gate1-review.md`）。下一步：**T1b 垂直偏移诊断** 与 **T1c 元素分割管线选型**（可并行，均为关口），通过后进入 P2。
 
 ## 进行中（接力用，每次推送都要更新）
 
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
-| 关口 1（等待审查） | `gemini/T1-data-audit` | gemini（暂停待审） | 等待 Claude 审查 PR #4（T0）与 PR #5（T1）并拍板 `docs/reviews/T1-missing-segmentation-json.md` 与垂直偏移处理方案；通过后再启动 P2（T2/T3/T4） | 2026-12-03 |
+| | | | | |
 
 ## 待办
 
@@ -19,7 +19,9 @@
 - [x] G1：文献树（`docs/LITERATURE_TREE.md`，已合并，第 2 轮同步补全 Milosavljevic 2012 与 Beck & Lohrenz 2010 官方 DOI）
 - [x] T0：项目骨架与环境（PR #4，待 Claude 审查合并）
 - [x] T1：数据下载与核实（`gemini/T1-data-audit`，产出 `reports/T1_data_audit.md` 与 20 张叠加图，**到达关口 1 等待 Claude 审查**）
-- [ ] **关口 1 决策**：Claude 审定 `docs/reviews/T1-missing-segmentation-json.md`（开源元素分割管线选型）及 UEyes 垂直偏移容差/校正策略
+- [x] 关口 1：T0、T1 合并；三项重大发现的决定见 `docs/reviews/claude-gate1-review.md`
+- [ ] T1b：垂直偏移诊断（关口）
+- [ ] T1c：元素分割管线选型并跑完全部图像（关口）
 - [x] 方案 v1.0 用户确认（2026-12-03）
 - [ ] 伦理声明：确认学校对公开数据二次分析是否需要豁免（需用户确认）
 
@@ -33,6 +35,10 @@
 ---
 
 ## 工作记录
+
+### 2026-12-04 · claude · main
+- **完成**：审查合并 PR #4（T0）、PR #5（T1）；修复 `.gitignore` 乱码；关口 1 决定写入 `docs/reviews/claude-gate1-review.md`；方案更新（5.1 更正分割 JSON、5.2 外部数据、5.4 容差与校正规则、6.2 新增 `dist_to_start`、7.9 稳健性项）；`TASKS.md` 新增 T1b、T1c 与数据持久化要求；`DECISIONS.md` 记录 5 项决定。
+- **注意 / 坑**：方案 v0.1 起写的"UEyes 自带分割 JSON"是 Claude 的错误，已更正。
 
 ### 2026-12-03 · gemini · gemini/T1-data-audit
 - **完成**：
