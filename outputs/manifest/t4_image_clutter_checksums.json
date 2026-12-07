@@ -1,0 +1,22 @@
+{
+  "task": "T4_whole_image_clutter",
+  "n_images": 1980,
+  "viewport": [
+    960,
+    600
+  ],
+  "native_cap_max_side_sensitivity": 1280,
+  "seed": 42,
+  "pyrtools_backend": true,
+  "cv2_backend": true,
+  "outputs": {
+    "data/interim/ueyes_image_clutter.parquet": {
+      "bytes": 514321,
+      "sha256": "7a293b890c34d9382ed3370c81084f1208ea1e2a46923e2551bee1e8bb02c885"
+    }
+  },
+  "clutter_z_standardization": {
+    "feature_congestion_mean": 4.869179529564344,
+    "feature_congestion_sd": 1.8470529792921107
+  }
+}
