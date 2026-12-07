@@ -38,6 +38,15 @@
 
 ## 工作记录
 
+### 2026-12-07 · gemini · gemini/T4-image-clutter
+- **完成**：
+  - 按关口 1b 并行授权完成 **T4 整图层视觉拥挤度与复杂度阶段**（不依赖元素框）：实现 `src/features/image_clutter.py`（向量化移植 Rosenholtz 2007 Feature Congestion 与 Subband Entropy、Canny Edge Density、Bravo & Farid 2008 多尺度分割拥挤、AIM 色彩丰富度/留白/主背景/JPEG&PNG 压缩率/对称性/视觉平衡度，支持返回 `fc_map` 供后续环带拥挤使用及跨平台无 `pyrtools` 回退）、`scripts/run_t4_image_clutter.py`（分片断点续跑 + 校验和 + 参考核对 + 分辨率敏感性）、`scripts/plot_t4_diagnostics.py` 与 5 项合成图像单元测试（`tests/test_image_clutter.py`）。
+  - 在 Google Colab（`runtimes/cadr-e6-cal-8f6fd9d9/sessions/zhengyiwen-p2`）与 Aalto AIM2 `visual-clutter` 官方参考实现核对 6 张图（2 张 Rosenholtz 示例图 `test.jpg`/`test2.jpg` + 4 类真实 UEyes 界面图）：FC 相对误差均 `< 2×10⁻⁹%`（`fc_map` Pearson `r = 1.000000`），SE 相对误差均为 `0.0%`，提速 `8.6×–15.1×`，远优于 `< 5%` 门槛。
+  - 在 Colab 上完成全部 **1,980 张 UEyes 图像**（呈现视角标准化 `viewport=960×600`，零缺失值）的整图层指标提取，校验并持久化 `data/interim/ueyes_image_clutter.parquet`（SHA-256 `7a293b89...`）至本地 D 盘，并完成 100 张分层抽样图的 `viewport 960×600` vs `native cap 1280` 分辨率敏感性检验（FC `r=0.9649, ρ=0.9702`；SE `r=0.9959`；BF `r=0.9985`）。
+  - 产出 `reports/T4_image_metrics.md`、4 张 CSV 汇总表、视觉核验通过的四联诊断图 `reports/figures/T4_image_clutter_distributions.png` 及 `outputs/manifest/t4_image_clutter_checksums.json`；本地 `pytest`（29/29）与 `ruff` 全绿，推送分支并提 PR #12。
+- **未完成**：T4 元素耦合项（元素周边环带拥挤、与 T2 局部对比的联合 VIF < 5 检验、深度显著性元素层汇总、基于最终 T2/T4 特征重估 T1c-r 选择函数）严格等待关口 PR #9（T1c-r）审查通过后继续执行。
+- **注意 / 坑**：Zenodo 8010312 单文件按需请求会触发 HTTP 429，改用合并连续字节区间（9 个 Range 请求总计 550 MB、逐文件 CRC-32 校验）在 3.5 分钟内无报错拉取全部 1,980 张 UEyes 图像；`edge_density` 与 `whitespace_ratio` 存在高共线性（`r = -0.96`），已在报告中备忘供 T5/T7 稳健性替换模型参考。
+
 ### 2026-12-04 · claude · main
 - **完成**：审查并合并 PR #7（T1b）、PR #8（T1c）；写 `docs/reviews/claude-gate1b-review.md`；T1b 通过，T1c 有条件通过并新增 T1c-r；`TASKS.md` 增加 T1c-r、T4 后重估选择函数、T7 坐标稳健性、T9 许可证；方案 5.4 记录 T1b 判定；报告内本机链接改为相对链接。
 
