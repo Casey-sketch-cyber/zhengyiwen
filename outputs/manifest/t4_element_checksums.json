@@ -1,0 +1,29 @@
+{
+  "task": "T4_element_clutter_saliency_vif_reestimation",
+  "viewport_fc": [
+    960,
+    600
+  ],
+  "deepgaze_model": "DeepGazeIIE (pretrained, uniform centerbias)",
+  "deepgaze_viewport": [
+    320,
+    200
+  ],
+  "outputs": {
+    "data/interim/ueyes_element_clutter_saliency.parquet": {
+      "rows": 103959,
+      "bytes": 13591096,
+      "sha256": "5b834ac8b1590b4e4ad7d0e0a7ce764889d37b49af58b32a4a028f67e8710194"
+    },
+    "data/interim/ueyes_image_deep_saliency.parquet": {
+      "rows": 1980,
+      "bytes": 63659,
+      "sha256": "ca2eeda8cb0ea13789319ad1cfcc32435468e3e91f0598d30b7d1514b53a3244"
+    },
+    "data/interim/t4_t1cr_final_benchmark.parquet": {
+      "rows": 60374,
+      "bytes": 4724923,
+      "sha256": "0a4278f3af90a63d1bea1cd74884f58485e132392117f831a6696c15b42eb2ea"
+    }
+  }
+}
