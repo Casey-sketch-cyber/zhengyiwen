@@ -12,9 +12,14 @@ from src.data.segmentation import (
     compute_image_clutter_proxy,
     compute_iou_matrix,
     compute_pipeline_agreement,
+    compute_union_box_area_ratio,
     fit_selection_bias_logit,
     fuse_pipeline_boxes,
+    image_tolerance_px_from_deg,
+    match_boxes_coverage,
     match_boxes_iou,
+    points_hit_any_box_with_tolerance,
+    screen_deg_to_px,
     select_primary_pipeline,
 )
 
@@ -168,3 +173,31 @@ def test_element_layout_stats_nesting_and_overlap() -> None:
     assert np.isclose(stats["area_ratio"].iloc[0], 0.25)
     assert stats["max_iou_non_nested"].iloc[0] == 0.0
     assert stats["max_iou_non_nested"].iloc[1] > 0.1
+
+
+def test_coverage_matching_and_union_area_and_tolerance() -> None:
+    # 模拟 DOM 整行留白真值框 [0, 0, 300, 40]，OCR 紧贴文字框 [10, 5, 110, 35]
+    # 其 IoU 远低于 0.5，但在覆盖口径（中心在 GT 内且 >= 80% 面积在 GT 内）下应检出
+    gt = np.array([[0, 0, 300, 40], [0, 100, 100, 140]], dtype=np.float64)
+    pred = np.array([[10, 5, 110, 35], [80, 100, 180, 140]], dtype=np.float64)
+    m_iou5 = match_boxes_iou(gt, pred, iou_threshold=0.5)
+    assert m_iou5["n_tp"] == 0
+    m_cov = match_boxes_coverage(gt, pred, contain_threshold=0.80)
+    assert m_cov["gt_detected"].tolist() == [True, False]
+    assert np.isclose(m_cov["recall"], 0.5)
+
+    # 精确并集面积比：两个重叠 50x50 的 100x100 框，在 200x200 图上并集面积应为 17500/40000 = 0.4375
+    boxes = np.array([[0, 0, 100, 100], [50, 50, 150, 150]], dtype=np.float64)
+    ratio = compute_union_box_area_ratio(boxes, img_w=200, img_h=200)
+    assert np.isclose(ratio, 17500.0 / 40000.0, atol=1e-6)
+
+    # 视角容差换算与带容差命中判定
+    px_half_deg = screen_deg_to_px(0.5)
+    assert 18.0 < px_half_deg < 21.0
+    tol = image_tolerance_px_from_deg(0.5, img_w=1920, img_h=1200)
+    assert np.isclose(tol, px_half_deg)
+    pts = np.array([[50, 50], [115, 50], [130, 50]], dtype=np.float64)
+    hits0 = points_hit_any_box_with_tolerance(pts, boxes[:1], tol_px=0.0)
+    hits20 = points_hit_any_box_with_tolerance(pts, boxes[:1], tol_px=20.0)
+    assert hits0.tolist() == [True, False, False]
+    assert hits20.tolist() == [True, True, False]
