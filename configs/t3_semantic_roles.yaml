@@ -1,0 +1,123 @@
+# T3 语义角色统一分类体系、公开基准映射表与 VLM 标注提示模板配置（方案 §6.2 & §8）
+# 所有模型、提示词与映射规则集中入库，确保零人工参与且完全可复现。
+
+version: "1.0"
+seed: 42
+
+# 本研究统一 7 类语义角色（互斥完备，支持 §7.8 同语义角色内分层内生性检验）
+roles:
+  - id: heading_title
+    label_cn: "标题/大标"
+    description: "页面标题、卡片标题、海报主副标题、章节标题等显著层级标题文本"
+  - id: body_text
+    label_cn: "正文/普通文本"
+    description: "段落正文、列表项描述、说明文字、常规超链接文本与标签文字"
+  - id: button_cta
+    label_cn: "按钮/行动号召"
+    description: "可点击文本按钮、行动号召（CTA）按钮、提交/购买/登录等操作触发器"
+  - id: navigation
+    label_cn: "导航/菜单/标签栏"
+    description: "顶部工具栏、底部导航、侧边抽屉菜单、标签页切换栏、分页指示器与面包屑"
+  - id: input_control
+    label_cn: "表单输入与控件"
+    description: "文本输入框、搜索框、复选框、单选钮、开关、滑块、步进器与日期选择器"
+  - id: icon
+    label_cn: "图标/徽标"
+    description: "功能图标、矢量小徽标、品牌 Logo 与非照片类小符号"
+  - id: image_media
+    label_cn: "图片/插图/媒体"
+    description: "照片、产品图、插图、头像、视频预览、地图视图与横幅广告图"
+
+# 1. Rico-Semantics (Google 25 类 componentLabel) -> 本研究角色映射
+# 注：Rico 原始语义标注不区分标题（heading）与正文（body），所有文本均标为 "Text"。
+# 因此在 Rico 公开基准上评测 VLM 时，将 VLM 预测的 heading_title 与 body_text 合并为
+# `text_content` 后与 Rico 的 `Text` 对齐（见 rico_eval_collapse）；在 WebUI 上直接区分两者。
+rico_component_label_map:
+  Text: body_text
+  Text Button: button_cta
+  Icon: icon
+  Image: image_media
+  Video: image_media
+  Map View: image_media
+  Advertisement: image_media
+  Input: input_control
+  Checkbox: input_control
+  Radio Button: input_control
+  On/Off Switch: input_control
+  Slider: input_control
+  Number Stepper: input_control
+  Date Picker: input_control
+  Toolbar: navigation
+  Bottom Navigation: navigation
+  Multi-Tab: navigation
+  Pager Indicator: navigation
+  Button Bar: navigation
+  Drawer: navigation
+  # 以下为容器或背景类，在叶节点基准提取中默认剔除（不参与元素级语义评测）
+  Background Image: null
+  List Item: null
+  Card: null
+  Web View: null
+  Modal: null
+
+rico_eval_collapse:
+  heading_title: text_content
+  body_text: text_content
+  button_cta: button_cta
+  navigation: navigation
+  input_control: input_control
+  icon: icon
+  image_media: image_media
+
+# 2. WebUI (biglab/webui-7k-elements, WAI-ARIA / Accessibility Tree 角色) -> 本研究角色映射
+# 按优先级匹配（元素在 WebUI 中可能携带多个标签，例如 ["heading", "link"] 或 ["img", "link"]）
+webui_priority_rules:
+  - role: heading_title
+    any_of: ["heading", "HeaderAsNonLandmark"]
+  - role: button_cta
+    any_of: ["button"]
+  - role: navigation
+    any_of: ["navigation", "menubar", "menuitem", "tab", "tablist", "toolbar"]
+  - role: input_control
+    any_of: ["textbox", "searchbox", "checkbox", "radio", "combobox", "slider", "switch", "spinbutton", "listbox"]
+  - role: image_media
+    any_of: ["img", "figure", "canvas", "svg", "video", "iframe"]
+  - role: body_text
+    any_of: ["StaticText", "paragraph", "LabelText", "DescriptionListDetail", "DescriptionListTerm", "Figcaption", "Abbr", "link", "listitem"]
+
+# WebUI 中仅含以下纯布局/不可见标签的节点在基准构建时剔除
+webui_skip_only_labels:
+  - LineBreak
+  - generic
+  - list
+  - DescriptionList
+  - LayoutTableRow
+  - LayoutTableCell
+  - separator
+
+# 3. 开源视觉语言模型双图提示模板（T3 正式推理前在 DECISIONS.md 锁定具体权重 commit）
+vlm_candidates:
+  primary_candidate: "Qwen/Qwen2.5-VL-7B-Instruct"
+  secondary_candidate: "OpenGVLab/InternVL2_5-8B"
+  inference_params:
+    temperature: 0.0
+    max_new_tokens: 32
+    top_p: 1.0
+    do_sample: false
+
+prompt_template:
+  system: >
+    You are a strict UI element semantic role classifier. Classify the target UI element
+    marked by a red bounding box in Image 1 (full screen) and shown zoomed-in in Image 2
+    into exactly ONE of the 7 allowed labels:
+    heading_title, body_text, button_cta, navigation, input_control, icon, image_media.
+    Output JSON only: {"role": "<label>"}.
+  user: >
+    Image 1 shows the full UI screenshot with the target element highlighted in red.
+    Image 2 is a zoomed crop of the target element.
+    Return only valid JSON with key "role" chosen from the 7 allowed labels.
+
+acceptance_thresholds:
+  min_cohens_kappa: 0.70
+  min_major_class_f1: 0.75
+  clutter_tertile_check: true
