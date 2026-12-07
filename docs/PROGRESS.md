@@ -38,6 +38,10 @@
 
 ## 工作记录
 
+### 2026-12-06 · gemini · gemini/T3-benchmark-prep
+- **完成**：按关口 1b 放行范围完成 T3 公开基准准备与标签映射——建立统一 7 类语义角色与双基准映射配置（`configs/t3_semantic_roles.yaml`）、映射与拥挤三分位评测核心模块（`src/annotation/benchmark_prep.py`）、基准下载与构建脚本（`scripts/prepare_t3_benchmarks.py`）及 3 项单元测试（`tests/test_t3_benchmark_prep.py`）；在 Colab 上完成 Rico-Semantics（300 屏 / 4,863 元素）与 WebUI（300 页 / 10,585 元素）标准化基准提取并经 SHA-256 校验持久化至本地 D 盘，产出 `reports/T3_benchmark_prep.md` 与 `reports/T3_benchmark_label_dist.csv`，提交 PR #11。
+- **未完成**：尚未运行 VLM 推理（待 T1c-r 通过及 T4 整图拥挤度就绪后正式执行双 VLM 评测与全量 UEyes 标注）。
+
 ### 2026-12-04 · claude · main
 - **完成**：审查并合并 PR #7（T1b）、PR #8（T1c）；写 `docs/reviews/claude-gate1b-review.md`；T1b 通过，T1c 有条件通过并新增 T1c-r；`TASKS.md` 增加 T1c-r、T4 后重估选择函数、T7 坐标稳健性、T9 许可证；方案 5.4 记录 T1b 判定；报告内本机链接改为相对链接。
 

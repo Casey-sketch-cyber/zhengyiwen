@@ -1,0 +1,12 @@
+{
+  "t3_benchmark_rico.parquet": {
+    "bytes": 101068,
+    "sha256": "72f0d62e0b327b6e76875a432224324a3e6d824c1cc9fed6a6b1bfe5a17ac943",
+    "rows": 4863
+  },
+  "t3_benchmark_webui.parquet": {
+    "bytes": 241241,
+    "sha256": "725f1ac58a32caa63a54253abba32d4b8ae3340bb650a5d017a2a54cee492d50",
+    "rows": 10585
+  }
+}
