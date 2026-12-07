@@ -38,6 +38,10 @@
 
 ## 工作记录
 
+### 2026-12-06 · gemini · gemini/T2-element-features-code
+- **完成**：按关口 1b 放行范围完成 T2 元素层视觉特征核心模块（`src/features/element_features.py`）、批量断点续跑与 QC 脚本（`scripts/run_t2_element_features.py`）及 6 项合成图像解析理论值单元测试（`tests/test_element_features.py`）；本地 `pytest`（30/30 通过）与 `ruff check .` 全绿，提交 PR #10。
+- **未完成**：严格按要求暂未在 UEyes 全量数据上运行计算，待 T1c-r（PR #9）通过、主管线最终确认后再执行全量提取与 `reports/T2_feature_qc.md`。
+
 ### 2026-12-04 · claude · main
 - **完成**：审查并合并 PR #7（T1b）、PR #8（T1c）；写 `docs/reviews/claude-gate1b-review.md`；T1b 通过，T1c 有条件通过并新增 T1c-r；`TASKS.md` 增加 T1c-r、T4 后重估选择函数、T7 坐标稳健性、T9 许可证；方案 5.4 记录 T1b 判定；报告内本机链接改为相对链接。
 
