@@ -13,6 +13,8 @@ import argparse
 import hashlib
 import json
 import sys
+import time
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -50,13 +52,26 @@ def load_bgr_image(img_path: Path) -> np.ndarray | None:
     return rgb[:, :, ::-1].copy()
 
 
+def _process_image_group(args: tuple[str, pd.DataFrame, str]) -> pd.DataFrame | None:
+    """单图多进程工作函数：计算该图全部元素的视觉对比与空间特征。"""
+    img_name, grp, img_root_str = args
+    img_bgr = load_bgr_image(Path(img_root_str) / img_name)
+    if img_bgr is None or len(grp) == 0:
+        return None
+    grp_clean = grp.reset_index(drop=True)
+    boxes = grp_clean[["x1", "y1", "x2", "y2"]].to_numpy(dtype=np.float64)
+    feats = compute_element_visual_features(img_bgr, boxes, ring_ratios=RING_WIDTH_RATIOS)
+    return pd.concat([grp_clean, feats], axis=1)
+
+
 def extract_features_for_elements(
     elements_df: pd.DataFrame,
     img_root: Path,
     ckpt_dir: Path | None = None,
     chunk_size: int = 200,
+    workers: int = 1,
 ) -> pd.DataFrame:
-    """按图像分组批量计算全部元素视觉特征，支持分片断点续跑并追加标准化 `salience_z`。"""
+    """按图像分组批量计算全部元素视觉特征，支持分片断点续跑与多进程并行。"""
     unique_imgs = sorted(elements_df["image_name"].astype(str).unique().tolist())
     grouped = {str(k): grp for k, grp in elements_df.groupby("image_name", sort=False)}
 
@@ -64,6 +79,7 @@ def extract_features_for_elements(
     if ckpt_dir is not None:
         ckpt_dir.mkdir(parents=True, exist_ok=True)
 
+    t_all = time.perf_counter()
     for start in range(0, len(unique_imgs), chunk_size):
         end = min(start + chunk_size, len(unique_imgs))
         ckpt_file = ckpt_dir / f"t2_chunk_{start:04d}_{end:04d}.parquet" if ckpt_dir else None
@@ -71,21 +87,23 @@ def extract_features_for_elements(
             parts.append(pd.read_parquet(ckpt_file))
             continue
 
-        chunk_frames: list[pd.DataFrame] = []
-        for img_name in unique_imgs[start:end]:
-            grp = grouped[img_name].reset_index(drop=True)
-            img_bgr = load_bgr_image(img_root / img_name)
-            if img_bgr is None or len(grp) == 0:
-                continue
-            boxes = grp[["x1", "y1", "x2", "y2"]].to_numpy(dtype=np.float64)
-            feats = compute_element_visual_features(img_bgr, boxes, ring_ratios=RING_WIDTH_RATIOS)
-            merged = pd.concat([grp, feats], axis=1)
-            chunk_frames.append(merged)
+        t_c = time.perf_counter()
+        tasks = [(img_name, grouped[img_name], str(img_root)) for img_name in unique_imgs[start:end]]
+        if workers > 1:
+            with ProcessPoolExecutor(max_workers=workers) as ex:
+                res_list = list(ex.map(_process_image_group, tasks))
+        else:
+            res_list = [_process_image_group(t) for t in tasks]
 
+        chunk_frames = [r for r in res_list if r is not None and len(r) > 0]
         df_chunk = pd.concat(chunk_frames, ignore_index=True) if chunk_frames else pd.DataFrame()
         if ckpt_file is not None:
             df_chunk.to_parquet(ckpt_file, index=False)
         parts.append(df_chunk)
+        print(
+            f"[T2] 分片 {start:04d}..{end:04d} 完成 ({len(df_chunk)} 元素) | "
+            f"耗时 {time.perf_counter() - t_c:.1f}s | 累计 {time.perf_counter() - t_all:.1f}s"
+        )
 
     full_df = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
     if len(full_df) > 0:
@@ -136,8 +154,6 @@ def build_feature_qc_summary(feat_df: pd.DataFrame, seed: int = 42) -> dict[str,
     corr_df = feat_df[present].corr() if present else pd.DataFrame()
 
     rng = np.random.default_rng(seed)
-    sample_n = min(20, len(feat_df))
-    sample_idx = rng.choice(len(feat_df), size=sample_n, replace=False) if sample_n > 0 else []
     sample_cols = [
         c
         for c in (
@@ -160,7 +176,27 @@ def build_feature_qc_summary(feat_df: pd.DataFrame, seed: int = 42) -> dict[str,
         )
         if c in feat_df.columns
     ]
-    sample_20 = feat_df.iloc[sample_idx][sample_cols].reset_index(drop=True)
+    if {"category", "element_type"}.issubset(feat_df.columns) and len(feat_df) >= 20:
+        # 按 4 类界面 × 3 类元素均衡分层抽取 20 个元素（每界面 2 text + 2 non_text + 1 face）
+        picks: list[pd.DataFrame] = []
+        quotas = [("text", 2), ("non_text", 2), ("face", 1)]
+        for cat in sorted(feat_df["category"].astype(str).unique().tolist()):
+            for etype, k in quotas:
+                sub = feat_df[(feat_df["category"].astype(str) == cat) & (feat_df["element_type"].astype(str) == etype)]
+                if len(sub) > 0:
+                    take = min(k, len(sub))
+                    idx = rng.choice(len(sub), size=take, replace=False)
+                    picks.append(sub.iloc[np.sort(idx)])
+        sample_20 = pd.concat(picks, ignore_index=True)[sample_cols] if picks else feat_df.iloc[:0][sample_cols]
+        if len(sample_20) < min(20, len(feat_df)):
+            need = min(20, len(feat_df)) - len(sample_20)
+            extra_idx = rng.choice(len(feat_df), size=need, replace=False)
+            sample_20 = pd.concat([sample_20, feat_df.iloc[extra_idx][sample_cols]], ignore_index=True)
+        sample_20 = sample_20.iloc[:20].reset_index(drop=True)
+    else:
+        sample_n = min(20, len(feat_df))
+        sample_idx = rng.choice(len(feat_df), size=sample_n, replace=False) if sample_n > 0 else []
+        sample_20 = feat_df.iloc[sample_idx][sample_cols].reset_index(drop=True)
     return {
         "n_elements": int(len(feat_df)),
         "n_images": int(feat_df["image_name"].nunique()) if len(feat_df) else 0,
@@ -179,6 +215,7 @@ def main() -> None:
     parser.add_argument("--reports-dir", type=Path, default=Path("reports"))
     parser.add_argument("--manifest-dir", type=Path, default=Path("outputs/manifest"))
     parser.add_argument("--chunk-size", type=int, default=200)
+    parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -189,6 +226,7 @@ def main() -> None:
         img_root=args.img_root,
         ckpt_dir=args.ckpt_dir,
         chunk_size=args.chunk_size,
+        workers=args.workers,
     )
     args.out_parquet.parent.mkdir(parents=True, exist_ok=True)
     feat_df.to_parquet(args.out_parquet, index=False)

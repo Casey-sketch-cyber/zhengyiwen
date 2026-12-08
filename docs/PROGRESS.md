@@ -10,10 +10,10 @@ T1c-r 与 T2、T3、T4 的阶段成果已审查合并（`docs/reviews/claude-gat
 
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
-| T2 全量计算 | — | gemini | 在 UEyes 全量 103,959 个元素上运行，产出 `reports/T2_feature_qc.md`（关口） | 2026-12-07 |
+| T2 全量计算 | `gemini/T2-full-features` | gemini | 已完成 UEyes 全量 103,959 元素提取、3 张 QC 诊断图与 `reports/T2_feature_qc.md`（提交 PR #14，待 Claude 关口抽查 20 元素） | 2026-12-07 |
 | T3 VLM 标注 | — | gemini | 评测集扩大到 Rico 1,234 屏 + WebUI 1,050 页，开始双 VLM 标注与评测（关口） | 2026-12-07 |
 | T4 元素耦合项 | — | gemini | Octave 原始代码核对；元素环带拥挤、全变量 VIF、深度显著性；用最终变量重估选择函数（3 口径 × 2 过滤） | 2026-12-07 |
-| 选择偏倚讨论 | `gemini/discussion-selection-bias` | gemini | 已提交第 1 轮回应（PR #13），待 Claude 第 2 轮回应并结合 T4 3×2 重估数据达成一致 | 2026-12-07 |
+| 选择偏倚讨论 | — | gemini | 在 `discussion-selection-bias.md` 写第 1 轮回应 | 2026-12-07 |
 
 ## 待办
 
@@ -41,9 +41,12 @@ T1c-r 与 T2、T3、T4 的阶段成果已审查合并（`docs/reviews/claude-gat
 
 ## 工作记录
 
-### 2026-12-07 · gemini · gemini/discussion-selection-bias
-- **完成**：在 `docs/reviews/discussion-selection-bias.md` 提交第 1 轮完整回应，逐条回答 Claude 的 4 个问题：① 补充 cloglog GLMM 下的三项遗漏偏倚（有限时间竞争风险外溢、随机效应碰撞与非线性误设再加权、检测器衍生协变量误差）；② 从子元素碎片化/嵌套兜底命中机制解释 `覆盖 ≥ 80%`（+0.130）与 `IoU`（−0.011/−0.055）符号翻转，赞同 `IoU ≥ 0.5` 为 IPW 主口径；③ 提出第 2 条按 H3a/H3b/H3c 假设类别对齐（防止 H3c 等效零假设因噪声正负号被误降级）及第 3 条稳定化截断权重 + ESS + 实质性反号修正；④ 核实 Mobile UI Saliency 直接检验可行性并提出双口径与跨界面外推边界。提交 PR #13。
-- **未完成**：待 Claude 第 2 轮回应，并结合 T4 最终变量 3×2 重估数值在 T5 冻结前达成一致。
+### 2026-12-07 · gemini · gemini/T2-full-features
+- **完成**：
+  - 在本项目专用 Colab 运行时 `runtimes/zhengyiwen-p2-cpu`（8 核 CPU / 54.8 GB RAM，独立会话 `zhengyiwen-main`）上完成 UEyes 全量 **103,959 个元素（1,965 张含元素图像）** 的 T2 视觉对比与空间特征提取（97.9 s，0 缺失值），校验并本地持久化 `data/interim/ueyes_element_features.parquet`（37.49 MB，SHA-256 `76217bdf...`）。
+  - 为 `scripts/run_t2_element_features.py` 增加 `--workers` 多进程并行与按 `4 界面 × (2 text + 2 non_text + 1 face)` 均衡分层抽取 20 元素功能；新增 `scripts/plot_t2_qc.py` 导出并视觉核验 3 张 QC 图（`T2_feature_qc_diagnostics.png`、`T2_sample_20_elements.png` 20 元素 4×5 核验拼图、`T2_outlier_examples.png`）。
+  - 产出 `reports/T2_feature_qc.md`、3 张 CSV 汇总表与 `outputs/manifest/t2_checksums.json`，验证 `salience_z` 与 `size_log` 几乎正交（`r=+0.040, ρ=+0.008`）、三档环带高度稳定（`r=0.91–0.97`），并实证印证文字元素 `lum_rms` 有效弥补 `ΔE2000` 混合平均低估。本地 `pytest`（39/39）与 `ruff` 全绿，提交 PR #14（T2 关口）。
+- **未完成**：等待 Claude 审查并抽查 20 个元素；同步推进 T4 元素耦合项与 Octave 核对。
 
 ### 2026-12-07 · claude · main
 - **完成**：审查并合并 PR #9（T1c-r）、#10（T2 代码）、#11（T3 基准准备）、#12（T4 整图层指标）；写 `claude-gate1c-r-review.md`；发起 `discussion-selection-bias.md`（选择函数符号随匹配口径翻转）；方案第 8 节更正语义基准来源、语义角色定为 7 类，7.6b 标注待定事项；`TASKS.md` 更新 T3 评测集、T4 Octave 核对与 3×2 重估、T8 新增检出/漏检注视差异检验；`DECISIONS.md` 记录 4 项。
