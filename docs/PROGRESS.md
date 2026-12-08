@@ -10,9 +10,9 @@ T1c-r 与 T2、T3、T4 的阶段成果已审查合并（`docs/reviews/claude-gat
 
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
-| T2 全量计算 | `gemini/T2-full-features` | gemini | 已完成 UEyes 全量 103,959 元素提取、3 张 QC 诊断图与 `reports/T2_feature_qc.md`（提交 PR #14，待 Claude 关口抽查 20 元素） | 2026-12-07 |
+| T2 全量计算 | — | gemini | 在 UEyes 全量 103,959 个元素上运行，产出 `reports/T2_feature_qc.md`（关口） | 2026-12-07 |
 | T3 VLM 标注 | — | gemini | 评测集扩大到 Rico 1,234 屏 + WebUI 1,050 页，开始双 VLM 标注与评测（关口） | 2026-12-07 |
-| T4 元素耦合项 | — | gemini | Octave 原始代码核对；元素环带拥挤、全变量 VIF、深度显著性；用最终变量重估选择函数（3 口径 × 2 过滤） | 2026-12-07 |
+| T4 元素耦合项 | `gemini/T4-element-clutter-and-reestimate` | gemini | 已完成 GNU Octave 原版 MATLAB 6 图核对、元素环带拥挤、DeepGaze IIE 深度显著性、全变量 VIF 与最终变量 3×2 选择函数重估（提交 PR #15，主口径最终 β=−0.0648 CI 不含 0，供选择偏倚讨论第 2 轮定案） | 2026-12-07 |
 | 选择偏倚讨论 | — | gemini | 在 `discussion-selection-bias.md` 写第 1 轮回应 | 2026-12-07 |
 
 ## 待办
@@ -41,12 +41,16 @@ T1c-r 与 T2、T3、T4 的阶段成果已审查合并（`docs/reviews/claude-gat
 
 ## 工作记录
 
-### 2026-12-07 · gemini · gemini/T2-full-features
+### 2026-12-07 · gemini · gemini/T4-element-clutter-and-reestimate
 - **完成**：
-  - 在本项目专用 Colab 运行时 `runtimes/zhengyiwen-p2-cpu`（8 核 CPU / 54.8 GB RAM，独立会话 `zhengyiwen-main`）上完成 UEyes 全量 **103,959 个元素（1,965 张含元素图像）** 的 T2 视觉对比与空间特征提取（97.9 s，0 缺失值），校验并本地持久化 `data/interim/ueyes_element_features.parquet`（37.49 MB，SHA-256 `76217bdf...`）。
-  - 为 `scripts/run_t2_element_features.py` 增加 `--workers` 多进程并行与按 `4 界面 × (2 text + 2 non_text + 1 face)` 均衡分层抽取 20 元素功能；新增 `scripts/plot_t2_qc.py` 导出并视觉核验 3 张 QC 图（`T2_feature_qc_diagnostics.png`、`T2_sample_20_elements.png` 20 元素 4×5 核验拼图、`T2_outlier_examples.png`）。
-  - 产出 `reports/T2_feature_qc.md`、3 张 CSV 汇总表与 `outputs/manifest/t2_checksums.json`，验证 `salience_z` 与 `size_log` 几乎正交（`r=+0.040, ρ=+0.008`）、三档环带高度稳定（`r=0.91–0.97`），并实证印证文字元素 `lum_rms` 有效弥补 `ΔE2000` 混合平均低估。本地 `pytest`（39/39）与 `ruff` 全绿，提交 PR #14（T2 关口）。
-- **未完成**：等待 Claude 审查并抽查 20 个元素；同步推进 T4 元素耦合项与 Octave 核对。
+  - 在本项目专用 Colab 8 核运行时 `runtimes/zhengyiwen-p2-cpu` 完成 **T4 全部剩余 5 项**：
+    1. **GNU Octave 8.4 原始 MATLAB 核对**：通过 MIT DSpace 7 API 下载 Rosenholtz (2007) 官方 `VisualClutterJune07.zip`，现编 `matlabPyrTools` MEX 并在 GNU Octave 8.4 上运行 6 张图核对，相对原始 MATLAB 误差 FC `0.32%–2.30%`、SE `0.23%–0.62%`（全部远低于 `< 5%` 门槛；见 `reports/T4_octave_matlab_check.csv`）。
+    2. **元素周边环带拥挤**：实现 `src/features/element_clutter.py` 与 `tests/test_element_clutter.py`（3 项理论单测），在全部 1,965 图 / 103,959 元素上基于 `960×600` `fc_map` 提取 2%/4%/8% 矩形环带拥挤（0 缺失值；`r(ring_clutter_z, clutter_z) = +0.573`）。
+    3. **DeepGaze IIE 深度显著性**：用官方预训练 `DeepGaze IIE`（均匀中心偏置、`320×200` 等比视口 + 短边 `>=160 px` 保底）完成全量 1,980 图预测并聚合至 103,959 元素（`face 1.435 > text 1.131 > non_text 0.978`，与 `salience_z` 近正交 `r=+0.039`）；本地持久化 `ueyes_element_clutter_saliency.parquet`、`ueyes_image_deep_saliency.parquet`、`t4_t1cr_final_benchmark.parquet`（SHA-256 全部校验通过）。
+    4. **全变量 VIF < 5 检验**（`reports/T4_full_vif.csv`）：Model 1 核心、Model 1 + `ring_clutter_z`、Model 2 + `deep_saliency_z` 全部连续变量 VIF `< 5`（最高 `y_norm = 4.66`）；确认 `edge_density` 替代模型需用 `bg_dominant_ratio` 替代 `whitespace_ratio`（VIF 从 `14.82` 降至 `1.47`）。
+    5. **最终变量 3×2 选择函数重估与 IPW 模型**（`reports/T4_selection_reestimation_3x2.csv`、`outputs/t4/t4_final_ipw_models.json`）：在 2,284 张 T1c-r 基准图上重估后，主管线 A 主口径（`std3, IoU>=0.5`）交互为 **`-0.0648`（95% CI `[-0.1035, -0.0261]`, `p=0.0010`，不含 0）**，候选 B 为 `-0.0769`；按 `TASKS.md` 不自动换管线，直接供 `discussion-selection-bias.md` 第 2 轮讨论；碎片化诊断证实覆盖独占命中元素的真值面积是 `IoU>=0.5` 命中元素的 **5.52 倍**。
+  - 更新 `reports/T4_image_metrics.md`（新增第 6–10 节），绘制并视觉核验四联图 `reports/figures/T4_element_clutter_and_reestimation.png`；本地 `pytest`（42/42）与 `ruff` 全绿，提交 PR #15。
+- **未完成**：T3 双 VLM 标注需专用 GPU 运行时（当前账号 2 个 GPU 槽位被其他项目 `cadr-*` 占用，无法创建独立 GPU 运行时）；现停下等待 Claude 审查 PR #13（选择偏倚讨论）、PR #14（T2 关口）与 PR #15（T4 完整版），待用户释放 1 个 GPU 槽位后立即开专用 GPU 跑 T3。
 
 ### 2026-12-07 · claude · main
 - **完成**：审查并合并 PR #9（T1c-r）、#10（T2 代码）、#11（T3 基准准备）、#12（T4 整图层指标）；写 `claude-gate1c-r-review.md`；发起 `discussion-selection-bias.md`（选择函数符号随匹配口径翻转）；方案第 8 节更正语义基准来源、语义角色定为 7 类，7.6b 标注待定事项；`TASKS.md` 更新 T3 评测集、T4 Octave 核对与 3×2 重估、T8 新增检出/漏检注视差异检验；`DECISIONS.md` 记录 4 项。

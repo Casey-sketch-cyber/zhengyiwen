@@ -166,3 +166,107 @@ UEyes 原始图像分辨率差异极大：`poster` 宽跨度 `280–5,636 px`（
   ```bash
   python scripts/plot_t4_diagnostics.py
   ```
+
+---
+
+## 6. 补做核对：GNU Octave 8.4 运行 Rosenholtz (2007) 原始 MATLAB 代码（6 图核对）
+
+按 `docs/reviews/claude-gate1c-r-review.md` 审查要求，为独立验证第三方 Python 移植（`kargaranamir/visual-clutter`）是否忠实于 Rosenholtz, Li, & Nakano (2007) 原始 MATLAB 代码，我们在**本项目专用 Colab 运行时 `runtimes/zhengyiwen-p2-cpu`** 上：
+1. 通过 MIT DSpace 7 公开 REST API（`handle 1721.1/37593`，条目 UUID `cbf48538-96a8-401c-a82a-2179ade7e6a8`）直接下载官方原始归档 `VisualClutterJune07.zip`（95,909 字节，含 38 个原始 `.m` 文件及 `June01/Simoncelli/`）；
+2. 安装 `GNU Octave 8.4.0` + `octave-image` + `octave-dev`，现编 `LabForComputationalVision/matlabPyrTools` 的 5 个 C MEX 扩展（`corrDn.mex`、`upConv.mex`［链接 `convolve.c`、`edges.c`、`wrap.c`］、`pointOp.mex`、`histo.mex`、`range2.mex`）；
+3. 在与第 1 节完全相同的 **6 张图**（2 张官方示例图 + 4 类真实 UEyes 视口图）上直接运行未修改的原始 `getClutter_FC(path, 1)` 与 `getClutter_SE(path, 3, 0.0625)`（总耗时 `15.2 s`）。
+
+完整核对结果见 [T4_octave_matlab_check.csv](T4_octave_matlab_check.csv)：
+
+| 图像 | 来源 | 尺寸 (W×H) | 原始 MATLAB (Octave) FC | 本仓库移植 FC | FC 相对误差 | 原始 MATLAB (Octave) SE | 本仓库移植 SE | SE 相对误差 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `rosenholtz_test.jpg` | 官方示例 | 450×450 | 3.195586 | 3.229508 | **1.06%** | 3.618017 | 3.609643 | **0.23%** |
+| `rosenholtz_test2.jpg` | 官方示例 | 725×491 | 5.311007 | 5.424302 | **2.13%** | 3.413719 | 3.392667 | **0.62%** |
+| `15ac57.png` | UEyes desktop | 960×540 | 2.048940 | 2.055547 | **0.32%** | 3.489710 | 3.480120 | **0.27%** |
+| `c02580.jpg` | UEyes mobile | 338×600 | 3.651643 | 3.735497 | **2.30%** | 2.206386 | 2.193469 | **0.59%** |
+| `abc926.png` | UEyes poster | 301×600 | 6.049926 | 6.106787 | **0.94%** | 3.665037 | 3.676013 | **0.30%** |
+| `6e6737.png` | UEyes web | 540×600 | 5.937551 | 6.059281 | **2.05%** | 3.542713 | 3.533647 | **0.26%** |
+
+**核对结论**：全部 6 张图相对原始 2007 MATLAB 代码的 **FC 相对误差为 `0.32%–2.30%`（均值 `1.47%`），SE 相对误差为 `0.23%–0.62%`（均值 `0.38%`）**，全部远低于 `< 5%` 验收标准。微小的 1%–2% 差异源于原 MATLAB `RRgaussianPyramid.m` 使用 5-tap `[0.05, 0.25, 0.4, 0.25, 0.05]` 而 `pyrtools.GaussianPyramid` 使用标准 `binom5` 核 `[0.0625, 0.25, 0.375, 0.25, 0.0625]`，以及 Octave `imrotate` 与 `skimage.transform.rotate` 边缘双三次插值细节差异。
+
+---
+
+## 7. 元素周边环带拥挤与 DeepGaze IIE 深度显著性（全量 103,959 元素）
+
+在本项目专用 8 核运行时 `runtimes/zhengyiwen-p2-cpu` 上执行 [scripts/run_t4_element_phase.py](../scripts/run_t4_element_phase.py)（实现于 [src/features/element_clutter.py](../src/features/element_clutter.py)，单元测试见 [tests/test_element_clutter.py](../tests/test_element_clutter.py)），产出以下本地持久化表（校验和记录于 [outputs/manifest/t4_element_checksums.json](../outputs/manifest/t4_element_checksums.json)，全表 **0 缺失值**）：
+- `data/interim/ueyes_element_clutter_saliency.parquet`（103,959 行，13.59 MB，SHA-256 `5b834ac8b159...`）
+- `data/interim/ueyes_image_deep_saliency.parquet`（1,980 行，63.7 KB，SHA-256 `ca2eeda8cb0e...`）
+
+### 7.1 元素周边环带拥挤（2% / 4% / 8% 矩形外扩环带）
+基于 `960×600` 呈现视口的像素级 `fc_map` 与二维积分图精确求均值（与 T2 环带几何一致）：
+- `ring_clutter_r04`（主局部拥挤）：均值 **`6.68 ± 2.60`**（中位数 `6.59`，范围 `[1.25, 20.27]`）；`ring_clutter_r02` 均值 `6.95 ± 2.80`、`ring_clutter_r08` 均值 `6.35 ± 2.38`；框内均值 `elem_fc_mean` 为 `8.97 ± 3.19`。
+- **环带尺度稳定性**：`r(2%, 4%) = 0.965`，`r(4%, 8%) = 0.942`。
+- **局部 vs 整图分离度**：`ring_clutter_z` 与整图 `clutter_z` 呈中等正相关（`r = +0.573, ρ = +0.542`），与 T2 局部显著性 `salience_z` 仅弱正相关（`r = +0.266, ρ = +0.322`），保留了充足独立变异供机制分析区分局部拥挤与整图拥挤。
+
+### 7.2 DeepGaze IIE 深度显著性预测与元素层汇总（Model 2 增量效度用）
+- **模型配置**：官方预训练 `deepgaze_pytorch.DeepGazeIIE(pretrained=True)`（集成 DenseNet-201 + ShapeNet ResNet-50 + EfficientNet-B5 + ResNeXt-50），输入按 UEyes 呈现视口等比适配 `320×200`（并对极窄海报施加短边 `>= 160 px` 保底以兼容 EfficientNet-B5 32× 下采样），采用**均匀中心偏置**（避免硬注入自然图像中央偏置；界面空间坐标已在 Model 1/2 显式控制）。
+- **整图层汇总（N = 1,980）**：归一化显著图熵均值在 `0.959–0.965` 间，峰值相对密度 `4.38–4.96`。
+- **元素层分布（N = 103,959）**：全图相对注视密度（随机均匀基线 = `1.0`）呈符合视觉语义预期的阶梯排序：
+  - **`face`**（n = 2,200）：均值相对密度 **`1.435`**（中位对数密度 `+0.111`）
+  - **`text`**（n = 68,572）：均值相对密度 **`1.131`**（中位对数密度 `-0.188`）
+  - **`non_text`**（n = 33,187）：均值相对密度 **`0.978`**（中位对数密度 `-0.373`）
+- **与底层显著性近乎正交**：`deep_saliency_z` 与 T2 `salience_z` 相关仅 **`r = +0.039`（`ρ = +0.062`）**，说明 DeepGaze IIE 捕获的高层语义显著性与底层物理局部对比高度互补，非常适合 Model 2 增量效度检验。
+
+---
+
+## 8. 全变量 VIF < 5 共线性检验（N = 103,959 元素）
+
+完整 7 套自变量组合的 VIF 结果见 [T4_full_vif.csv](T4_full_vif.csv)（诊断图见 Panel B）：
+
+| 模型变量组合 | 最高 VIF 变量及数值 | `salience_z` VIF | 主/替代拥挤 VIF | `ring_clutter_z` VIF | 是否全员 < 5 |
+| --- | --- | ---: | ---: | ---: | :---: |
+| **`M1_core_FC`**（Model 1 核心连续变量） | `y_norm` (**4.65**)、`reading_rank_norm` (4.59) | 1.02 | `clutter_z` **2.61** | — | **通过 ✅** |
+| **`M1_plus_ring_clutter`**（含局部环带拥挤） | `y_norm` (**4.66**) | 1.10 | `clutter_z` **3.40** | **1.70** | **通过 ✅** |
+| **`M2_plus_deep_saliency`**（Model 2 含 DeepGaze） | `y_norm` (**4.66**) | 1.10 | `clutter_z` **3.49** | **1.78** (`deep_sal` **1.09**) | **通过 ✅** |
+| `Alt_subband_entropy`（替代拥挤 SE） | `subband_entropy_z` (**3.16**) | 1.11 | **3.16** | 1.35 | **通过 ✅** |
+| `Alt_bravo_farid`（替代拥挤 Bravo-Farid） | `whitespace_ratio` (**2.64**) | 1.08 | **2.51** | 1.29 | **通过 ✅** |
+| `Alt_edge_density_with_whitespace` | `whitespace_ratio` (**14.97**)、`edge_density_z` (**14.82**) | 1.10 | **14.82** | 1.31 | **超标 ⚠️** |
+| **`Alt_edge_density_with_bg_dominant`**（修正组合） | `edge_density_z` (**1.47**) | 1.10 | **1.47** | 1.34 | **通过 ✅** |
+
+**供 T5 冻结写入 `DECISIONS.md` 的明确处理规则**：
+1. 主分析 Model 1、机制模型（含 `ring_clutter_z`）与 Model 2（含 `deep_saliency_z`）全部连续变量 VIF 均严格 `< 5`（最高为结构相关变量 `y_norm = 4.66` 与 `reading_rank_norm = 4.59`；核心交互变量 `salience_z = 1.10`、`clutter_z = 3.49`、`ring_clutter_z = 1.78`、`deep_saliency_z = 1.09` 均远低于 5）。
+2. 当 T7 稳健性检验用 `edge_density_z` 替代 `clutter_z` 时，由于 `edge_density` 与基于梯度的 `whitespace_ratio` 几乎完全共线（`r = -0.96`，VIF = 14.82），必须将控制变量 `whitespace_ratio` 替换为基于主背景色的 `bg_dominant_ratio`（替换后全部 VIF 降至 `≤ 1.47`）。
+
+---
+
+## 9. 用最终 T2/T4 变量在 T1c-r 扩大基准（2,284 图）上重估 3×2 选择函数与 IPW 模型
+
+在 `data/interim/t1cr_benchmark_elements.parquet`（1,234 Rico 唯一测试屏 + 1,050 WebUI 页，共 2,284 图；`L* std ≥ 3` 下 51,094 元素，无过滤 60,374 元素）上，重新逐图计算**最终 T2 `salience_z`**（4% 环带 `delta_e2000_r04` + `lum_rms_r04`）与**最终 T4 `clutter_z`**（Rosenholtz Feature Congestion，`960×600` 视口），重估全部 **3 种匹配口径 × 2 种过滤 × 2 套管线** 的图像聚类稳健逻辑回归。基准特征表持久化为 `data/interim/t4_t1cr_final_benchmark.parquet`（SHA-256 `0a4278f3af90...`），完整 36 组（合并/Rico/WebUI）结果见 [T4_selection_reestimation_3x2.csv](T4_selection_reestimation_3x2.csv)，替换 T1c 代理版的最终 IPW 检出概率模型已保存至 [outputs/t4/t4_final_ipw_models.json](../outputs/t4/t4_final_ipw_models.json)。
+
+### 9.1 合并基准（2,284 图）3×2 重估结果（代理版 vs 最终版对比）
+
+| 过滤 | 匹配口径 | 候选 A 代理 β (T1c-r) | **候选 A 最终 β（95% 聚类 CI）** | 候选 A 最终 p | **候选 B 最终 β（95% 聚类 CI）** | 95% CI 含 0? (A) |
+| --- | --- | ---: | ---: | ---: | ---: | :---: |
+| `L* std ≥ 3` | **IoU ≥ 0.5（主）** | −0.011 | **−0.0648 [−0.1035, −0.0261]** | **0.0010** | −0.0769 [−0.1159, −0.0379] | **不含 0 ⚠️** |
+| `L* std ≥ 3` | IoU ≥ 0.3 | −0.055 | **−0.0990 [−0.1410, −0.0571]** | 3.7e-6 | −0.1259 [−0.1680, −0.0838] | 不含 0 |
+| `L* std ≥ 3` | 覆盖 ≥ 80% | +0.130 | **+0.0545 [+0.0142, +0.0948]** | 0.0080 | +0.0349 [−0.0069, +0.0767] | 不含 0 |
+| 无过滤 | IoU ≥ 0.5 | −0.041 | **−0.0864 [−0.1288, −0.0440]** | 6.6e-5 | −0.0945 [−0.1354, −0.0536] | 不含 0 |
+| 无过滤 | IoU ≥ 0.3 | −0.099 | **−0.1417 [−0.1908, −0.0926]** | 1.5e-8 | −0.1576 [−0.2040, −0.1112] | 不含 0 |
+| 无过滤 | 覆盖 ≥ 80% | +0.097 | **+0.0232 [−0.0207, +0.0670]** | 0.3007 | −0.0019 [−0.0482, +0.0444] | 含 0 |
+
+分数据集拆分（主管线 A，`L* std ≥ 3`）：
+- **Rico（移动端，1,234 屏）**：`IoU ≥ 0.5` 为 `−0.0747`（`[−0.1195, −0.0300]`, `p = 0.0011`），`IoU ≥ 0.3` 为 `−0.1026`，`覆盖 ≥ 80%` 为 `+0.0056`（`p = 0.833`）；
+- **WebUI（网页端，1,050 页）**：`IoU ≥ 0.5` 为 `−0.0125`（`[−0.0748, +0.0498]`, `p = 0.695`），`IoU ≥ 0.3` 为 `−0.0462`（`p = 0.167`），`覆盖 ≥ 80%` 为 **`+0.1302`**（`[+0.0658, +0.1945]`, `p = 7.3e-5`）。
+
+### 9.2 关键结论与触发讨论机制说明
+1. **触发 `docs/TASKS.md` T4 讨论条款，但不自动换管线**：用最终 T2 `salience_z` 与 T4 `clutter_z`（与 T1c-r 代理拥挤度相关 `r = 0.816`）重估后，主管线 A 在主口径（`L* std ≥ 3, IoU ≥ 0.5`）下的交互项为 **`−0.0648`（95% CI `[−0.1035, −0.0261]`，不含 0）**。按 `docs/TASKS.md` 规定：**不自动更换管线**（且候选 B 在所有 IoU 口径下 `|β|` 更大、召回率更低，A 仍显著占优），而是将上述完整 3×2 最终实测数据直接提交给正在进行的 **`docs/reviews/discussion-selection-bias.md`** 讨论，供 Claude 在第 2 轮回应中与 T5 预注册规则一并定案。
+2. **覆盖口径翻转机制的直接实证**：在 `L* std ≥ 3` 基准中，仅靠 `覆盖 ≥ 80%` 命中但 `IoU < 0.3` 的 **4,751 个元素**，其真值框中位面积比为 **`0.0252`**（`size_log = −3.68`），是 `IoU ≥ 0.5` 命中元素（n = 18,802，中位面积比 **`0.0046`**，`size_log = −5.39`）的 **5.52 倍**！且这一正翻转集中发生在多嵌套容器的 WebUI 网页上（`+0.1302`），而在叶节点清晰的 Rico 移动端上 `覆盖 ≥ 80%` 交互接近零（`+0.0056`, `p = 0.833`），精确印证了 `discussion-selection-bias.md` 第 1 轮提出的"子元素碎片化/大框兜底命中"机制。
+
+![T4 扩展阶段四联诊断图](figures/T4_element_clutter_and_reestimation.png)
+
+---
+
+## 10. 扩展阶段验证与复现命令
+
+- 本地单元测试：`.\.venv\Scripts\pytest.exe -v`（**42/42 通过**，新增 `tests/test_element_clutter.py` 3 项理论值验证）；`.\.venv\Scripts\ruff.exe check .`（全部通过）。
+- Colab 一键复现扩展阶段：
+  ```bash
+  python scripts/run_t4_element_phase.py --workers 8
+  python scripts/plot_t4_element_diagnostics.py
+  ```
+
