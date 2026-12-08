@@ -1,12 +1,22 @@
 {
   "t3_benchmark_rico.parquet": {
-    "bytes": 101068,
-    "sha256": "72f0d62e0b327b6e76875a432224324a3e6d824c1cc9fed6a6b1bfe5a17ac943",
-    "rows": 4863
+    "bytes": 438676,
+    "sha256": "c6f683c34d1c7668ad28a516436a052027699b6664ced7577835fc4d7aa51789",
+    "rows": 18830
   },
   "t3_benchmark_webui.parquet": {
-    "bytes": 241241,
-    "sha256": "725f1ac58a32caa63a54253abba32d4b8ae3340bb650a5d017a2a54cee492d50",
-    "rows": 10585
+    "bytes": 855737,
+    "sha256": "a0c47faeb2a807078ee3816b4576b59f0f6a9f16961a3c96f9b250deadfc1422",
+    "rows": 30741
+  },
+  "t3_eval_sample_rico.parquet": {
+    "bytes": 101159,
+    "sha256": "536fe54942782e66bf1fcb3078d789641b3e770cbcf04a8baf22b8ca1dff4e57",
+    "rows": 2072
+  },
+  "t3_eval_sample_webui.parquet": {
+    "bytes": 125781,
+    "sha256": "c80ee0143a2b2bb601b33bfe4598a087313b06ff32eddced3e3621486786724a",
+    "rows": 2373
   }
 }
