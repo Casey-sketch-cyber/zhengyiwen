@@ -1,0 +1,26 @@
+{
+  "primary_960x600": {
+    "n_images": 1980,
+    "n_elements": 103959,
+    "sha256_elem": "ff77b398705d671b7107a93ea21a0ab40162811af4679492bdf891731b38fd43",
+    "sha256_img": "20b61039a49b19cae4add17d8bdb87acbbff0b544761405f82aff21973bebbe5",
+    "bytes_elem": 6271004,
+    "bytes_img": 64392
+  },
+  "sensitivity_1920x1200": {
+    "attempted": true,
+    "resolution": [
+      1920,
+      1200
+    ],
+    "succeeded": true,
+    "precision": "bf16_autocast",
+    "peak_vram_gb": 0.880065024,
+    "n_images": 200,
+    "n_elements": 10338,
+    "corr_mean_pearson_r": 0.742921408443859,
+    "corr_mean_spearman_rho": 0.7656381808652868,
+    "corr_log_pearson_r": 0.773391522274938,
+    "corr_log_spearman_rho": 0.7643329515370042
+  }
+}

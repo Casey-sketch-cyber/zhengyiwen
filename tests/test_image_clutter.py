@@ -141,3 +141,9 @@ def test_resize_helpers_and_sub_functions() -> None:
     assert np.isfinite(compute_edge_density(rgba[:, :, 0]))
     bf = compute_bravo_farid_clutter(rgba)
     assert bf["bravo_farid_clutter"] >= 0.0
+
+    # 验证原版 Rosenholtz 金字塔核与旧 binom5 核两种模式均可正常运行且高度接近
+    checker = _make_checkerboard(96, 96, tile=8)
+    fc_orig = compute_feature_congestion(checker, pyramid_mode="rosenholtz")["feature_congestion"]
+    fc_binom = compute_feature_congestion(checker, pyramid_mode="pyrtools_binom5")["feature_congestion"]
+    assert abs(fc_orig - fc_binom) / fc_orig < 0.05

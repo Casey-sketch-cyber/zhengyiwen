@@ -93,10 +93,12 @@ def compute_element_visual_features(
         ring_cols.extend(
             [
                 f"delta_e2000_{tag}",
+                f"delta_e2000_p90_{tag}",
                 f"delta_c_{tag}",
                 f"delta_c_abs_{tag}",
                 f"delta_h_{tag}",
                 f"lum_rms_{tag}",
+                f"lum_diff_p90_{tag}",
                 f"lum_mean_diff_{tag}",
                 f"ring_area_px_{tag}",
             ]
@@ -187,11 +189,34 @@ def compute_element_visual_features(
         )
         lum_mean_diff = np.abs(lab_in[:, 0] - l_ring)
 
+        # T4-r 稳健性特征：框内像素相对环带均值的 CIELAB ΔE2000 与亮度绝对差第 90 百分位（对框松紧不敏感）
+        de2000_p90 = np.zeros(n, dtype=np.float64)
+        lum_diff_p90 = np.zeros(n, dtype=np.float64)
+        for i in range(n):
+            if ring_areas[i] <= 0.0:
+                continue
+            patch = lab[int(iy1[i]) : int(iy2[i]), int(ix1[i]) : int(ix2[i]), :]
+            ph, pw = patch.shape[:2]
+            n_px = ph * pw
+            # 对极大元素框（>40,000 像素）采用确定性等距网格抽样以控算力，常规框全像素精确计算
+            if n_px > 40000:
+                step = max(2, int(np.ceil(np.sqrt(n_px / 20000.0))))
+                pts = patch[::step, ::step, :].reshape(-1, 3)
+            else:
+                pts = patch.reshape(-1, 3)
+            ref = np.broadcast_to(lab_ring[i], pts.shape)
+            de_px = ciede2000_vectorized(pts, ref)
+            lum_px = np.abs(pts[:, 0] - lab_ring[i, 0])
+            de2000_p90[i] = float(np.percentile(de_px, 90))
+            lum_diff_p90[i] = float(np.percentile(lum_px, 90))
+
         out_data[f"delta_e2000_{tag}"] = de2000
+        out_data[f"delta_e2000_p90_{tag}"] = de2000_p90
         out_data[f"delta_c_{tag}"] = dc
         out_data[f"delta_c_abs_{tag}"] = dc_abs
         out_data[f"delta_h_{tag}"] = dh
         out_data[f"lum_rms_{tag}"] = lum_rms
+        out_data[f"lum_diff_p90_{tag}"] = lum_diff_p90
         out_data[f"lum_mean_diff_{tag}"] = lum_mean_diff
         out_data[f"ring_area_px_{tag}"] = ring_areas
 
@@ -224,7 +249,18 @@ def add_standardized_salience(
             out[f"lum_rms_z_{tag}"] = z_lum
             out[f"salience_z_{tag}"] = _z(0.5 * z_de + 0.5 * z_lum)
 
+        de_p90_col = f"delta_e2000_p90_{tag}"
+        lum_p90_col = f"lum_diff_p90_{tag}"
+        if de_p90_col in out.columns and lum_p90_col in out.columns:
+            z_de_p90 = _z(out[de_p90_col])
+            z_lum_p90 = _z(out[lum_p90_col])
+            out[f"delta_e2000_p90_z_{tag}"] = z_de_p90
+            out[f"lum_diff_p90_z_{tag}"] = z_lum_p90
+            out[f"salience_p90_z_{tag}"] = _z(0.5 * z_de_p90 + 0.5 * z_lum_p90)
+
     primary_tag = f"r{int(round(primary_ratio * 100)):02d}"
     if f"salience_z_{primary_tag}" in out.columns:
         out["salience_z"] = out[f"salience_z_{primary_tag}"]
+    if f"salience_p90_z_{primary_tag}" in out.columns:
+        out["salience_p90_z"] = out[f"salience_p90_z_{primary_tag}"]
     return out
