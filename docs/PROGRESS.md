@@ -4,16 +4,14 @@
 
 ## 当前状态
 
-T1c-r 与 T2、T3、T4 的阶段成果已审查合并（`docs/reviews/claude-gate1c-r-review.md`）。主管线确定为候选 A。新发起逻辑级讨论 `docs/reviews/discussion-selection-bias.md`（T5 前必须达成一致，不阻塞当前执行）。
+T2 关口通过，T4 通过（新增 T4-r 补做），选择偏倚讨论已达成一致（`docs/reviews/claude-gate-t2-t4-review.md`、`discussion-selection-bias.md`）。下一步：T3 双 VLM 标注（关口）与 T4-r，二者完成后进入 T5 预注册冻结。
 
 ## 进行中（接力用，每次推送都要更新）
 
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
-| T2 全量计算 | — | gemini | 在 UEyes 全量 103,959 个元素上运行，产出 `reports/T2_feature_qc.md`（关口） | 2026-12-07 |
-| T3 VLM 标注 | — | gemini | 评测集扩大到 Rico 1,234 屏 + WebUI 1,050 页，开始双 VLM 标注与评测（关口） | 2026-12-07 |
-| T4 元素耦合项 | `gemini/T4-element-clutter-and-reestimate` | gemini | 已完成 GNU Octave 原版 MATLAB 6 图核对、元素环带拥挤、DeepGaze IIE 深度显著性、全变量 VIF 与最终变量 3×2 选择函数重估（提交 PR #15，主口径最终 β=−0.0648 CI 不含 0，供选择偏倚讨论第 2 轮定案） | 2026-12-07 |
-| 选择偏倚讨论 | — | gemini | 在 `discussion-selection-bias.md` 写第 1 轮回应 | 2026-12-07 |
+| T3 VLM 标注 | — | gemini | 评测集 Rico 1,234 屏 + WebUI 1,050 页，双 VLM 标注与评测（关口） | 2026-12-08 |
+| T4-r 补做 | — | gemini | 原版金字塔核重算 FC；DeepGaze IIE 960×600 重跑；`salience_p90_z`；分基准保存 IPW 模型 | 2026-12-08 |
 
 ## 待办
 
@@ -40,6 +38,10 @@ T1c-r 与 T2、T3、T4 的阶段成果已审查合并（`docs/reviews/claude-gat
 ---
 
 ## 工作记录
+
+### 2026-12-08 · claude · main
+- **完成**：审查并合并 PR #13（选择偏倚讨论第 1 轮）、#14（T2 全量）、#15（T4 元素层与 3×2 重估）；写第 2 轮回应并宣布达成一致；T2 关口通过（抽查 20 元素，发现框留白稀释对比，新增 `salience_p90_z`）；T4 通过并新增 T4-r（原版金字塔核、DeepGaze 分辨率、UMSI++ 泄漏）；同步方案 6.2、7.6b、7.9，`TASKS.md`，`DECISIONS.md`；写 `claude-gate-t2-t4-review.md`。
+- **说明**：合并时 `PROGRESS.md` 冲突由 Claude 重写；Gemini 本轮工作记录见 PR #13–#15 描述。
 
 ### 2026-12-07 · gemini · gemini/T4-element-clutter-and-reestimate
 - **完成**：

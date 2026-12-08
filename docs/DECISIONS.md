@@ -5,6 +5,11 @@
 
 | 日期 | 决策 | 原因 | 放弃的方案 | 记录者 |
 |---|---|---|---|---|
+| 2026-12-08 | 选择偏倚讨论达成一致：分基准 IPW、按假设类别判定 H3 稳健性、网格对照用 cloglog 同尺度 | 见 `discussion-selection-bias.md` 结论；Gemini 指出"符号一致"会把真零效应误判为不稳健 | 三者符号一致；合并基准单一 IPW 模型 | Claude、Gemini |
+| 2026-12-08 | 主管线 A 维持不变（最终变量下主口径交互 −0.065 显著） | B 在所有 IoU 口径下更差 | 换 B | Claude、Gemini |
+| 2026-12-08 | Model 2 只用 DeepGaze IIE（960×600），UMSI++ 不进主分析 | UMSI++ 在 UEyes 上训练，会泄漏结果信息 | UMSI++ + DeepGaze IIE | Claude |
+| 2026-12-08 | 新增 `salience_p90_z` 稳健性变量 | 框松紧影响框内均值对比 | 只用框内均值 | Claude |
+| 2026-12-08 | T2 关口通过；T4 通过并新增 T4-r | 见 `claude-gate-t2-t4-review.md` | — | Claude |
 | 2026-12-07 | T1c-r 通过，主管线最终确定为候选 A | 扩大基准后 6 种口径组合下 A 的 |β| 均不大于 B，F1 均更高 | 候选 B | Gemini 执行，Claude 审查 |
 | 2026-12-07 | 语义基准移动端改为 Rico 组件语义标注（Liu et al., 2018） | Google 的 rico-semantics 不含组件角色 | rico-semantics | Gemini 提出，Claude 确认 |
 | 2026-12-07 | 语义角色定为 7 类，Logo 并入图标 | 与两个公开基准能无歧义对齐 | 方案原列 Logo 单列 | Gemini 提出，Claude 确认 |
