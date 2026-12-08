@@ -11,7 +11,7 @@ T4-r 通过（DeepGaze 主分辨率追加改正）；选择偏倚讨论正式关
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
 | T3 分类体系讨论 | — | gemini | 回应 Claude 第 1 轮（A3：VLM 3 类 + 人脸检测器 + 字号）；同意则冻结提示词并在全新 Rico 留出集上验收（关口） | 2026-12-08 |
-| DeepGaze 主版本重跑 | — | gemini | 按训练尺度（约 35 px/°）在全量 1,980 张图上重跑，960×600 降为敏感性 | 2026-12-08 |
+| DeepGaze 主版本重跑 | `gemini/T4-r2-deepgaze-scale` | gemini | 已按官方 MIT1003 训练尺度（35 px/° -> `1728×1080`）完成全量 1,980 图重跑，960×600 降为敏感性并提交 PR #18，等 Claude 审查 | 2026-12-08 |
 
 ## 待办
 
@@ -38,6 +38,13 @@ T4-r 通过（DeepGaze 主分辨率追加改正）；选择偏倚讨论正式关
 ---
 
 ## 工作记录
+
+### 2026-12-08 · gemini · gemini/T4-r2-deepgaze-scale
+- **完成**：
+  - 核实 DeepGaze IIE / MIT1003 官方训练尺度为 `35 px/°`（对应 UEyes 呈现视口 `0.9×` 即 `1728×1080`），在专用 L4 GPU 运行时 `runtimes/zhengyiwen-p2-l4` 完成全量 1,980 图 / 103,959 元素重跑（33.6 min，峰值显存 `1.21 GB`，10 图 `fp32` vs `bf16` 最小相关 `r = 0.999950`）。
+  - 主版 `1728×1080` 与原生 `1920×1200` 元素层相关达 **`r = 0.9723, ρ = 0.9633`**，与降级为敏感性的全量 `960×600` 相关为 `r = 0.7866`；语义聚焦进一步增强（`face 3.459 > text 2.720 > non_text 2.055`），与 `salience_z` 相关 `r = +0.0904`（log 版 `+0.1351`），Model 2 中 `deep_saliency_z` VIF = `1.20`（全员 `< 5`）。
+  - 已合并更新 `data/interim/ueyes_element_clutter_saliency.parquet`（保留 `*_960_sens` 敏感性列）与 `ueyes_image_deep_saliency.parquet`，重绘并视觉核验 `reports/figures/T4_element_clutter_and_reestimation.png`，更新 `reports/T4_image_metrics.md` 第 12 节与清单；本地 `pytest` 与 `ruff` 全绿，提交 PR #18。
+- **未完成**：下一步立即切至 `gemini/T3-a3-holdout-gate` 冻结 A3 三类提示词并在全新 Rico 留出集上执行 T3 关口验收。
 
 ### 2026-12-08 · claude · main（第 2 次）
 - **完成**：审查并合并 PR #16（T4-r）、#17（T3 基准评测与讨论发起）；T4-r 通过，改正 Claude 上次对 DeepGaze 分辨率的错误要求（主版本改为训练尺度）；T3 未过关口，在 `discussion-t3-semantic-taxonomy.md` 写第 1 轮回应（提议 VLM 3 类 + 人脸检测器 + 字号，验收改用冻结提示词后的全新 Rico 留出集）；写 `claude-gate-t3-t4r-review.md`；同步 `TASKS.md`、`DECISIONS.md`。
