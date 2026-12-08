@@ -139,3 +139,25 @@
   python scripts/run_t2_element_features.py --workers 8 --chunk-size 200 --seed 42
   python scripts/plot_t2_qc.py
   ```
+
+---
+
+## 8. T4-r 补做：新增稳健性特征 `salience_p90_z`（抗检测框留白稀释）
+
+按 `docs/reviews/claude-gate-t2-t4-review.md` 与 `docs/TASKS.md` T4-r 第 3 项要求，为检验检测框内包含较多背景留白时均值对比度被稀释的影响，我们在 [src/features/element_features.py](../src/features/element_features.py) 中新增 90 分位前景显著性指标，并在专用 8 核运行时 `runtimes/zhengyiwen-p2-cpu` 上完成全量 103,959 元素重算与本地持久化：
+
+- **定义**：对每个元素框内的每个像素，分别计算其相对周边环带均值颜色的像素级 CIEDE2000 色差与绝对亮度差 `|L_pixel − L_ring_mean|`，取框内像素的 **90 分位数**（`delta_e2000_p90_r{02,04,08}`、`lum_diff_p90_r{02,04,08}`），再对 4% 环带的两项分别全样本标准化后等权合成并标准化为 **`salience_p90_z`**（超大元素框 `> 40,000 px` 时按确定性等距步长采样，零随机性）。
+- **合成图像单测验证**：在 [tests/test_element_features.py](../tests/test_element_features.py) 新增 `test_salience_p90_loose_box_invariance`：白底黑方块外扩至 80% 留白宽松框后，均值 `delta_e2000` 骤降超 50%（`< 50`），而 `delta_e2000_p90` 仍保持 `> 95`（几乎不受宽松留白影响）。
+- **全量 103,959 元素分布与相关性**（详见更新后的 [T2_feature_stats.csv](T2_feature_stats.csv) 与 [T2_feature_corr.csv](T2_feature_corr.csv)，缺失率 `0.00%`）：
+  - `delta_e2000_p90_r04`：均值 `35.60 ± 20.05`（中位数 `33.09`，P5 `5.73`，P95 `74.67`）；
+  - `lum_diff_p90_r04`：均值 `39.01 ± 21.20`（中位数 `36.78`，P5 `6.46`，P95 `78.90`）；
+  - `salience_p90_z`：均值 `0.000 ± 1.000`（范围 `[-1.825, +3.073]`），与主指标 `salience_z` 相关为 **Pearson `r = +0.6363`（Spearman `ρ = +0.7332`）**，与 `size_log` 依然高度正交（**`r = +0.0419, ρ = +0.0511`**）。
+- **按元素类型对比（文字显著性跃升）**：
+  - `text`（n = 68,572）：`delta_e2000_p90_r04 = 38.34`、`lum_diff_p90_r04 = 42.33`、**`salience_p90_z = +0.148`**（对比 `salience_z = −0.065`，明显缓解了文字框内部留白对均值色差的稀释）；
+  - `non_text`（n = 33,187）：`salience_p90_z = −0.307`（对比 `salience_z = +0.107`）；
+  - `face`（n = 2,200）：`salience_p90_z = +0.023`（对比 `salience_z = +0.416`）。
+- **20 抽查元素复核（[T2_sample_20_elements.csv](T2_sample_20_elements.csv)）与透明边界说明**：
+  - 绝大多数带留白的文字框在 `salience_p90_z` 下显著回升：例如 `#6`（mobile 文字 `−0.36 → +0.76`）、`#7`（`Browser` `+0.55 → +2.06`）、`#11`（poster 文字 `−0.24 → +0.47`）、`#12`（`−0.09 → +0.40`）、`#16`（web 文字 `−0.02 → +0.37`）。
+  - 同时如实报告 2 个极端超稀疏大框：`#3`（`5fd00b.png` 极宽灰白侧栏项，`−1.26 → −1.79`，`dE_p90 = 0.53`）与 `#9`（`f9ae9f.jpg` 宽黑条中极细小白三角，`−0.80 → −1.48`，`dE_p90 = 5.37`）——其前景像素面积占比本身 `< 10%`，因此在 90 分位口径下仍处于低端。这意味着 `salience_p90_z` 能有效校正前景占比 `≥ 10%` 的绝大多数文字与控件宽松框，而对前景占比 `< 10%` 的极端空旷容器仍如实保持低对比度，适合作为主分析 `salience_z` 的预注册稳健性对照。
+- **更新后的本地持久化文件**：`data/interim/ueyes_element_features.parquet`（103,959 行 × 63 列，54,111,190 字节，SHA-256 `1d1252677ea6...`，记录于 [outputs/manifest/t2_checksums.json](../outputs/manifest/t2_checksums.json)）。
+

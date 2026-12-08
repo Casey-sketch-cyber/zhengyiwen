@@ -1,29 +1,53 @@
 {
-  "task": "T4_element_clutter_saliency_vif_reestimation",
+  "task": "T4r_element_clutter_deepgaze960_vif_split_ipw",
+  "fc_pyramid_mode": "rosenholtz_orig_5tap",
+  "fc_kernel": [
+    0.05,
+    0.25,
+    0.4,
+    0.25,
+    0.05
+  ],
   "viewport_fc": [
     960,
     600
   ],
-  "deepgaze_model": "DeepGazeIIE (pretrained, uniform centerbias)",
-  "deepgaze_viewport": [
-    320,
-    200
+  "deepgaze_model": "DeepGazeIIE (pretrained, uniform centerbias, fp32 primary / bf16 1920x1200 sens)",
+  "deepgaze_viewport_primary": [
+    960,
+    600
   ],
+  "deepgaze_sensitivity_1920x1200": {
+    "attempted": true,
+    "resolution": [
+      1920,
+      1200
+    ],
+    "succeeded": true,
+    "precision": "bf16_autocast",
+    "peak_vram_gb": 0.880065024,
+    "n_images": 200,
+    "n_elements": 10338,
+    "corr_mean_pearson_r": 0.742921408443859,
+    "corr_mean_spearman_rho": 0.7656381808652868,
+    "corr_log_pearson_r": 0.773391522274938,
+    "corr_log_spearman_rho": 0.7643329515370042
+  },
   "outputs": {
     "data/interim/ueyes_element_clutter_saliency.parquet": {
       "rows": 103959,
-      "bytes": 13591096,
-      "sha256": "5b834ac8b1590b4e4ad7d0e0a7ce764889d37b49af58b32a4a028f67e8710194"
+      "bytes": 13570648,
+      "sha256": "87e3837bb59fe38648d0daa9e93f6d5b9204a15b741db02490e7d77ee0056fd4"
     },
     "data/interim/ueyes_image_deep_saliency.parquet": {
       "rows": 1980,
-      "bytes": 63659,
-      "sha256": "ca2eeda8cb0ea13789319ad1cfcc32435468e3e91f0598d30b7d1514b53a3244"
+      "bytes": 64392,
+      "sha256": "20b61039a49b19cae4add17d8bdb87acbbff0b544761405f82aff21973bebbe5"
     },
-    "data/interim/t4_t1cr_final_benchmark.parquet": {
+    "data/interim/t4r_t1cr_final_benchmark.parquet": {
       "rows": 60374,
-      "bytes": 4724923,
-      "sha256": "0a4278f3af90a63d1bea1cd74884f58485e132392117f831a6696c15b42eb2ea"
+      "bytes": 5890115,
+      "sha256": "85759d3f0644a67f79b11f207c443868170b521253c2737a3d02c13cd5071660"
     }
   }
 }

@@ -270,3 +270,68 @@ UEyes 原始图像分辨率差异极大：`poster` 宽跨度 `280–5,636 px`（
   python scripts/plot_t4_element_diagnostics.py
   ```
 
+---
+
+## 11. T4-r 补做结果（原版金字塔核、DeepGaze IIE `960×600`、`salience_p90_z` 与分基准 IPW 模型）
+
+按 `docs/reviews/claude-gate-t2-t4-review.md` 与 `docs/TASKS.md` 中 **T4-r 全部 4 项要求**，我们在**本项目专用 Colab 运行时**（CPU 8 核 `runtimes/zhengyiwen-p2-cpu` + NVIDIA L4 GPU `runtimes/zhengyiwen-p2-l4`，均不触碰其他项目运行时）完成全部重算，并在本地持久化全部 Parquet 与更新诊断图。此外，对 `docs/reviews/discussion-selection-bias.md` 第 2 轮 Claude 的 3 项补充（注视归属溢出表述、IPW 按基准分界面建模、`cloglog + offset` 网格对照）**无任何异议，完全同意**。
+
+### 11.1 补做项 1：对齐 Rosenholtz (2007) 原版高斯金字塔核 `[0.05, 0.25, 0.4, 0.25, 0.05]`
+
+- **代码改动**：在 [src/features/image_clutter.py](../src/features/image_clutter.py) 中将 `_build_gaussian_pyramid` 默认模式切换为 `pyramid_mode="rosenholtz"`（精确复现原 MATLAB `RRgaussianPyramid.m` 的 5-tap 核 `[0.05, 0.25, 0.4, 0.25, 0.05]`，同时保留 `pyramid_mode="pyrtools_binom5"` 作为可选参数供对比），并在 [tests/test_image_clutter.py](../tests/test_image_clutter.py) 新增双模式单测。
+- **6 图 GNU Octave 8.4 原始 MATLAB 核对更新**（完整记录见 [T4_octave_matlab_check.csv](T4_octave_matlab_check.csv)，四联图 Panel A 已同步更新）：
+
+| 图像 | 来源 | 原始 MATLAB (Octave) FC | 原版核移植 FC | 新相对误差 | 旧 `binom5` 相对误差 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `rosenholtz_test.jpg` | 官方示例 | 3.195586 | 3.191927 | **0.115%** | 1.062% |
+| `rosenholtz_test2.jpg` | 官方示例 | 5.311007 | 5.307882 | **0.059%** | 2.133% |
+| `15ac57.png` | UEyes desktop | 2.048940 | 2.048266 | **0.033%** | 0.322% |
+| `c02580.jpg` | UEyes mobile | 3.651643 | 3.648273 | **0.092%** | 2.296% |
+| `abc926.png` | UEyes poster | 6.049926 | 6.045401 | **0.075%** | 0.940% |
+| `6e6737.png` | UEyes web | 5.937551 | 5.934922 | **0.044%** | 2.050% |
+
+FC 相对误差从旧版 `0.32%–2.30%` 骤降约 **25 倍**至 **`0.033%–0.115%`**（SE 不变，仍为 `0.23%–0.62%`），几乎达到数值精确一致。
+- **全量 1,980 张 UEyes 图像重算与新旧相关**：
+  - 原版核 `feature_congestion` 与旧 `binom5` 版相关性为 **Pearson `r = 0.999731`、Spearman `ρ = 0.999723`**，平均相对变化 `2.34%`；
+  - 全局均值由 `4.8692 ± 1.8471` 调整为 **`4.7584 ± 1.8206`**（四类均值：`desktop 3.920`、`mobile 4.477`、`poster 5.283`、`web 5.353`，中位数见更新后的 [T4_image_clutter_summary.csv](T4_image_clutter_summary.csv) 与 `T4_image_clutter_distributions.png`）；
+  - 同步基于原版核像素级 `fc_map` 重算全部 103,959 个元素的 2%/4%/8% 环带拥挤（`corr(ring_clutter_z, clutter_z) = +0.5746`，0 缺失值）。
+
+### 11.2 补做项 2：DeepGaze IIE 在 GPU 上改用 `960×600` 重跑 + `1920×1200` 分辨率敏感性
+
+按审查要求，在专用 L4 GPU 运行时 `runtimes/zhengyiwen-p2-l4`（23 GB VRAM）上执行 [scripts/run_t4r_deepgaze_gpu.py](../scripts/run_t4r_deepgaze_gpu.py)（摘要见 [outputs/t4/t4r_deepgaze_gpu_summary.json](../outputs/t4/t4r_deepgaze_gpu_summary.json)）：
+1. **主口径 `960×600`（`fp32`，与 FC 呈现视口尺度严格一致，全量 1,980 图 / 103,959 元素，0 缺失值）**：
+   - 相对 `320×200` 版本，语义聚焦度显著增强（验证了 Claude 对低分辨率糊掉小字的判断）：
+     - **`face`**（n = 2,200）：均值相对密度 **`2.351`**（中位数 `1.813`），对数均值 **`+0.405`**（中位数 `+0.536`，旧版为 `1.435`）；
+     - **`text`**（n = 68,572）：均值相对密度 **`1.864`**（中位数 `1.294`），对数均值 **`+0.131`**（中位数 `+0.197`，旧版为 `1.131`）；
+     - **`non_text`**（n = 33,187）：均值相对密度 **`1.669`**（中位数 `1.202`），对数均值 **`-0.025`**（中位数 `+0.043`，旧版为 `0.978`）。
+   - **与底层局部对比的相关**：`corr(deep_saliency_z, salience_z)` 为 **`r = +0.1061`（`ρ = +0.1789`）**，`corr(deep_saliency_log_z, salience_z)` 为 **`r = +0.1509`（`ρ = +0.1810`）**；与 `salience_p90_z` 相关为 `r = +0.0828`（log 版 `+0.1405`）。相比 `320×200`（`r = +0.039`）有所回升，同时在 Model 2 中 `deep_saliency_z` 的 VIF 仅 `1.215`，保持良好增量效度分离。
+2. **原生显示尺度敏感性 `1920×1200`（`bf16 autocast`，200 张分层抽样图 / 10,338 元素，峰值显存 `0.88 GB`）**：
+   - `960×600` 与 `1920×1200` 元素级相关：`deep_saliency_mean` **Pearson `r = 0.7429`、Spearman `ρ = 0.7656`**；`deep_saliency_log_mean` **Pearson `r = 0.7734`、Spearman `ρ = 0.7643`**。
+   - **说明**：UMSI++ 已按 `docs/DECISIONS.md` 因 UEyes 训练集泄漏风险永久移出 Model 2，本文深度显著性仅使用无界面眼动泄漏的 DeepGaze IIE。
+
+### 11.3 补做项 3 & 4：更新全变量 VIF（含 `M2_p90_salience`）与分基准保存 IPW 模型
+
+1. **全变量 VIF 更新**（见更新后的 [T4_full_vif.csv](T4_full_vif.csv) 与四联图 Panel B）：
+   - `M1_core_FC`（最高 `y_norm = 4.65`，`clutter_z = 2.67`）、`M1_plus_ring_clutter`（最高 `4.66`）、`M2_plus_deep_saliency`（最高 `y_norm = 4.69`，`salience_z = 1.09`，`clutter_z = 3.70`，`ring_clutter_z = 1.78`，`deep_saliency_z = 1.22`）及新增的 **`M2_p90_salience`**（最高 `4.69`，`salience_p90_z = 1.06`）**全部严格 `< 5`**。
+2. **按基准分别建模并保存 IPW 模型**（遵循 `discussion-selection-bias.md` 第 2 轮一致结论：`Rico → mobile`、`WebUI → web`，`desktop`/`poster` 不强行外推 IPW；见 [outputs/t4/t4_final_ipw_models.json](../outputs/t4/t4_final_ipw_models.json) 与 [T4_selection_reestimation_3x2.csv](T4_selection_reestimation_3x2.csv)）：
+
+| 基准 → 目标界面 | 显著性口径 | `IoU ≥ 0.5`（主）`β_sal×clutter` (95% CI, p) | `IoU ≥ 0.3` `β` | `Cov ≥ 80%` `β` |
+| --- | --- | ---: | ---: | ---: |
+| **Rico → `mobile`** (1,234 屏) | `salience_z` | **−0.0790 [−0.1265, −0.0316]** (`p = 0.0011`) | −0.1085 | +0.0096 (`p = 0.736`) |
+| **Rico → `mobile`** (1,234 屏) | `salience_p90_z` | **−0.0762 [−0.1275, −0.0249]** (`p = 0.0036`) | −0.1058 | +0.0231 (`p = 0.422`) |
+| **WebUI → `web`** (1,050 页) | `salience_z` | **−0.0100 [−0.0705, +0.0504]** (`p = 0.745`) | −0.0415 (`p = 0.196`) | +0.1282 (`p = 5.4e-5`) |
+| **WebUI → `web`** (1,050 页) | `salience_p90_z` | **−0.0525 [−0.1027, −0.0024]** (`p = 0.040`) | −0.0606 | +0.0616 (`p = 0.022`) |
+| 合并对照 (2,284 图) | `salience_z` | −0.0625 [−0.1010, −0.0240] (`p = 0.0015`) | −0.0959 | +0.0572 (`p = 0.0053`) |
+
+结果与第 9 节高度一致，且清楚呈现移动端（Rico）与网页端（WebUI）选择机制的异质性，印证分基准分别估计 IPW 的必要性。
+
+### 11.4 更新后的本地持久化清单与验证
+
+- `data/interim/ueyes_image_clutter.parquet`（1,980 行，SHA-256 `9d81a7795082...`，见 [outputs/manifest/t4_image_clutter_checksums.json](../outputs/manifest/t4_image_clutter_checksums.json)）
+- `data/interim/ueyes_element_clutter_saliency.parquet`（103,959 行，SHA-256 `87e3837bb59f...`，见 [outputs/manifest/t4_element_checksums.json](../outputs/manifest/t4_element_checksums.json)）
+- `data/interim/ueyes_image_deep_saliency.parquet`（1,980 行，SHA-256 `20b61039a49b...`）
+- `data/interim/t4r_t1cr_final_benchmark.parquet`（60,374 行，SHA-256 `85759d3f0644...`）
+- `data/interim/ueyes_element_deepgaze_1920_sens.parquet`（10,338 行，200 图敏感性对照）
+- 本地 `.\.venv\Scripts\pytest.exe -v`（**43/43 通过**）与 `.\.venv\Scripts\ruff.exe check .` 全绿；两张更新诊断图已视觉检查无误。
+
+

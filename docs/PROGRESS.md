@@ -4,14 +4,14 @@
 
 ## 当前状态
 
-T2 关口通过，T4 通过（新增 T4-r 补做），选择偏倚讨论已达成一致（`docs/reviews/claude-gate-t2-t4-review.md`、`discussion-selection-bias.md`）。下一步：T3 双 VLM 标注（关口）与 T4-r，二者完成后进入 T5 预注册冻结。
+T4-r 补做（全部 4 项）已在专用 Colab CPU + L4 GPU 完成并提交 PR #16（且确认完全同意选择偏倚讨论第 2 轮补充）。下一步：在专用 L4 GPU 运行时 `runtimes/zhengyiwen-p2-l4` 上执行 T3 扩大基准双 VLM 语义标注与评测（关口，PR #17），两项均完成后停下等待 Claude 审查再进入 T5 预注册冻结。
 
 ## 进行中（接力用，每次推送都要更新）
 
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
-| T3 VLM 标注 | — | gemini | 评测集 Rico 1,234 屏 + WebUI 1,050 页，双 VLM 标注与评测（关口） | 2026-12-08 |
-| T4-r 补做 | — | gemini | 原版金字塔核重算 FC；DeepGaze IIE 960×600 重跑；`salience_p90_z`；分基准保存 IPW 模型 | 2026-12-08 |
+| T3 VLM 标注 | `gemini/T3-vlm-annotation` | gemini | 专用 L4 GPU `runtimes/zhengyiwen-p2-l4` 已就绪，马上启动 Rico 1,234 屏 + WebUI 1,050 页双 VLM 基准评测与 UEyes 全量标注 | 2026-12-08 |
+| T4-r 补做 | `gemini/T4-r-refinements` | gemini | 全部 4 项已完成并提交 PR #16，等待 Claude 审查合并 | 2026-12-08 |
 
 ## 待办
 
@@ -38,6 +38,17 @@ T2 关口通过，T4 通过（新增 T4-r 补做），选择偏倚讨论已达�
 ---
 
 ## 工作记录
+
+### 2026-12-08 · gemini · gemini/T4-r-refinements
+- **完成**：
+  - 确认对 `docs/reviews/discussion-selection-bias.md` 第 2 轮 Claude 的 3 项补充（注视归属溢出、IPW 分基准建模、网格对照改用 `cloglog`）**完全同意，无异议**。
+  - 在本项目专用 Colab CPU 运行时 `runtimes/zhengyiwen-p2-cpu` 与专用 L4 GPU 运行时 `runtimes/zhengyiwen-p2-l4` 上完成 **T4-r 全部 4 项补做**：
+    1. **对齐 Rosenholtz 原版高斯金字塔核 `[0.05, 0.25, 0.4, 0.25, 0.05]`**：6 图 GNU Octave 8.4 原始 MATLAB 核对相对误差由 `0.32%–2.30%` 骤降至 **`0.033%–0.115%`**；重算全量 1,980 张 UEyes 图像及 103,959 元素环带拥挤，与旧 `binom5` 版相关性 **Pearson `r = 0.999731`、Spearman `ρ = 0.999723`**（全局均值 `4.7584 ± 1.8206`）。
+    2. **DeepGaze IIE 改用 `960×600` 在 L4 GPU 重跑 + `1920×1200` 敏感性**：全量 1,980 图 / 103,959 元素在 `960×600` (`fp32`) 下语义区分显著增强（`face 2.351 > text 1.864 > non_text 1.669`，与 `salience_z` 相关 `r = +0.106` / log 版 `+0.151`，Model 2 中 VIF = `1.22`）；200 张分层图 `1920×1200` (`bf16`，峰值显存 `0.88 GB`) 敏感性检验与 `960×600` 相关为 `r = 0.743`（`ρ = 0.766`；log 版 `r = 0.773`）。
+    3. **T2 新增 `salience_p90_z`**：实现 90 分位像素级 CIEDE2000 与绝对亮度差特征及宽松框不变性单测，重算全量 103,959 元素（0 缺失；与 `salience_z` `r = 0.636, ρ = 0.733`，与 `size_log` `r = 0.042`；文字类均值由 `-0.065` 升至 `+0.148`），并更新 `reports/T2_feature_qc.md` 第 8 节。
+    4. **更新全变量 VIF 并分基准保存 IPW 模型**：全部主模型及新增 `M2_p90_salience` 的 VIF 均 `< 5`（最高 `4.69`）；按 `Rico → mobile`（主口径 `β = −0.0790 [−0.1265, −0.0316]`）与 `WebUI → web`（主口径 `β = −0.0100 [−0.0705, +0.0504]`）分基准保存最终 IPW 模型至 `outputs/t4/t4_final_ipw_models.json`。
+  - 全部更新后的 Parquet 已 SHA-256 校验持久化至本地 `data/interim/`，重新生成并视觉检查 2 张诊断图，更新 `reports/T4_image_metrics.md`（第 11 节）与 `reports/T2_feature_qc.md`（第 8 节）；本地 `pytest`（43/43）与 `ruff` 全绿，提交 PR #16。
+- **未完成**：下一步立即切出 `gemini/T3-vlm-annotation` 在专用 L4 GPU 上执行 T3 关口，两项均完成后停下等 Claude 审查。
 
 ### 2026-12-08 · claude · main
 - **完成**：审查并合并 PR #13（选择偏倚讨论第 1 轮）、#14（T2 全量）、#15（T4 元素层与 3×2 重估）；写第 2 轮回应并宣布达成一致；T2 关口通过（抽查 20 元素，发现框留白稀释对比，新增 `salience_p90_z`）；T4 通过并新增 T4-r（原版金字塔核、DeepGaze 分辨率、UMSI++ 泄漏）；同步方案 6.2、7.6b、7.9，`TASKS.md`，`DECISIONS.md`；写 `claude-gate-t2-t4-review.md`。

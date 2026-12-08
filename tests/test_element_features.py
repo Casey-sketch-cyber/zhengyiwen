@@ -136,7 +136,32 @@ def test_end_to_end_pipeline_on_synthetic_image(tmp_path: Path) -> None:
     out_df = extract_features_for_elements(elem_df, img_dir, ckpt_dir=tmp_path / "ckpt", chunk_size=1)
     assert len(out_df) == 2
     assert "salience_z" in out_df.columns
+    assert "salience_p90_z" in out_df.columns
     qc = build_feature_qc_summary(out_df, seed=42)
     assert qc["n_elements"] == 2
     assert qc["n_images"] == 1
     assert (qc["stats_df"]["missing_rate"] == 0.0).all()
+
+
+def test_salience_p90_loose_box_invariance() -> None:
+    """宽松边界框含 80% 留白时，均值 ΔE 被严重稀释，但第 90 百分位 ΔE/亮度差应保持接近满对比理论值。"""
+    img = np.full((200, 300, 3), 255, dtype=np.uint8)
+    # 黑色笔划块：宽 20 × 高 20（400 像素）
+    img[90:110, 100:120] = (0, 0, 0)
+    # 框 1：紧贴黑块；框 2：宽松框（宽 100 × 高 20，含 80% 白色留白，黑像素占 20%）
+    boxes = np.array(
+        [
+            [100.0, 90.0, 120.0, 110.0],
+            [100.0, 90.0, 200.0, 110.0],
+        ],
+        dtype=np.float64,
+    )
+    df = add_standardized_salience(compute_element_visual_features(img, boxes, ring_ratios=(0.04,)))
+    # 宽松框的均值 ΔE2000 被白底拉低到不到紧框的一半
+    assert df["delta_e2000_r04"].iloc[1] < 0.5 * df["delta_e2000_r04"].iloc[0]
+    # 但第 90 百分位（因黑像素占 20% > 10%）应几乎完全不受留白稀释影响（均接近 100）
+    assert df["delta_e2000_p90_r04"].iloc[0] > 95.0
+    assert df["delta_e2000_p90_r04"].iloc[1] > 95.0
+    assert df["lum_diff_p90_r04"].iloc[1] > 95.0
+    assert np.isfinite(df["salience_p90_z"]).all()
+

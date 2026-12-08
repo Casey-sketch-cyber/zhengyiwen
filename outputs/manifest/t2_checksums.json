@@ -1,8 +1,9 @@
 {
   "ueyes_element_features.parquet": {
-    "bytes": 37487092,
-    "sha256": "76217bdfeb7305cb07027c3b77ce263c767376e932343e3f49d99651095c62ec",
+    "bytes": 54111190,
+    "sha256": "1d1252677ea6e03ea098689cced3677350e20b84ec978ddd77801edfc950f14a",
     "rows": 103959,
-    "n_images": 1965
+    "n_images": 1965,
+    "includes_salience_p90_z": true
   }
 }

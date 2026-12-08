@@ -80,6 +80,8 @@ def make_t4_element_figure(
     # Panel C: Final T2/T4 3x2 Selection Function Re-estimation Forest Plot (Candidate A & B)
     ax = axes[1, 0]
     comb = reest_df[reest_df["subset"] == "combined"].copy()
+    if "salience_spec" in comb.columns:
+        comb = comb[comb["salience_spec"] == "salience_z"].copy()
     specs = [
         ("std3", "IoU>=0.5", "std3 | IoU>=0.5 (Primary)"),
         ("std3", "IoU>=0.3", "std3 | IoU>=0.3"),

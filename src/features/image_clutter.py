@@ -310,21 +310,41 @@ def _get_orient_kernels(sigma: float) -> tuple[np.ndarray, np.ndarray, np.ndarra
     return h_kern, v_kern, l_kern, r_kern
 
 
-def _build_gaussian_pyramid(channel: np.ndarray, numlevels: int) -> list[np.ndarray]:
-    """构造单通道高斯金字塔（优先用 ``pyrtools`` 以与参考实现完全一致）。"""
-    if _HAS_PYRTOOLS:  # pragma: no cover
-        pyr = pt.pyramids.GaussianPyramid(channel.astype(np.float32), height=numlevels)
-        return [np.asarray(pyr.pyr_coeffs[(i, 0)], dtype=np.float64) for i in range(numlevels)]
+def _build_gaussian_pyramid(
+    channel: np.ndarray,
+    numlevels: int,
+    pyramid_mode: str = "rosenholtz",
+) -> list[np.ndarray]:
+    """构造单通道高斯金字塔。
 
-    levels: list[np.ndarray] = [channel.astype(np.float64)]
-    cur = levels[0]
-    for _ in range(1, numlevels):
-        # pyrtools GaussianPyramid 使用 binom5 核 (每维和为 sqrt(2)，2D 核和为 2? 实际下采样保持直流增益为 1)
-        horiz = _filt2_1d(cur, _BINOM5_1D, axis=1)
-        vert = _filt2_1d(horiz, _BINOM5_1D, axis=0)
-        cur = vert[::2, ::2]
-        levels.append(cur)
-    return levels
+    - ``pyramid_mode='rosenholtz'``（默认，T4-r 对齐原版）：严格采用 Rosenholtz (2007)
+      原始 MATLAB ``RRgaussianPyramid.m`` / ``reduce.m`` 的 5-tap 核
+      ``[0.05, 0.25, 0.4, 0.25, 0.05]`` 与奇反射下采样，与原始 MATLAB 实现一致；
+    - ``pyramid_mode='pyrtools_binom5'``：沿用第三方 ``visual-clutter`` 的 ``binom5`` 核，
+      仅作向后对照保留。
+    """
+    if pyramid_mode == "rosenholtz":
+        levels: list[np.ndarray] = [channel.astype(np.float64)]
+        cur = levels[0]
+        for _ in range(1, numlevels):
+            cur = _reduce_image(cur, _FC_DEFAULT_5TAP)
+            levels.append(cur)
+        return levels
+
+    if pyramid_mode == "pyrtools_binom5":
+        if _HAS_PYRTOOLS:  # pragma: no cover
+            pyr = pt.pyramids.GaussianPyramid(channel.astype(np.float32), height=numlevels)
+            return [np.asarray(pyr.pyr_coeffs[(i, 0)], dtype=np.float64) for i in range(numlevels)]
+        levels = [channel.astype(np.float64)]
+        cur = levels[0]
+        for _ in range(1, numlevels):
+            horiz = _filt2_1d(cur, _BINOM5_1D, axis=1)
+            vert = _filt2_1d(horiz, _BINOM5_1D, axis=0)
+            cur = vert[::2, ::2]
+            levels.append(cur)
+        return levels
+
+    raise ValueError(f"未知 pyramid_mode: {pyramid_mode}")
 
 
 def _upconv_step2(arr: np.ndarray) -> np.ndarray:
@@ -369,6 +389,7 @@ def compute_feature_congestion(
     contrast_pool_sigma: float | None = None,
     color_pool_sigma: float = 3.0,
     return_maps: bool = False,
+    pyramid_mode: str = "rosenholtz",
 ) -> dict[str, Any]:
     """计算 Rosenholtz (2007) Feature Congestion 拥挤度及三通道分量。
 
@@ -386,6 +407,8 @@ def compute_feature_congestion(
         CIELAB 色彩协方差池化高斯核尺度，默认 3.0。
     return_maps:
         是否返回像素级拥挤图 ``fc_map`` 及三通道分图（供元素环带拥挤聚合使用）。
+    pyramid_mode:
+        高斯金字塔核模式，默认 ``'rosenholtz'``（原版 ``[0.05, 0.25, 0.4, 0.25, 0.05]``）。
     """
     if contrast_pool_sigma is None:
         contrast_pool_sigma = 3.0 * contrast_filt_sigma
@@ -399,9 +422,9 @@ def compute_feature_congestion(
     min_dim = min(l_ch.shape)
     eff_levels = max(1, min(numlevels, int(np.floor(np.log2(max(min_dim, 2)))) - 1))
 
-    l_pyr = _build_gaussian_pyramid(l_ch, eff_levels)
-    a_pyr = _build_gaussian_pyramid(a_ch, eff_levels)
-    b_pyr = _build_gaussian_pyramid(b_ch, eff_levels)
+    l_pyr = _build_gaussian_pyramid(l_ch, eff_levels, pyramid_mode=pyramid_mode)
+    a_pyr = _build_gaussian_pyramid(a_ch, eff_levels, pyramid_mode=pyramid_mode)
+    b_pyr = _build_gaussian_pyramid(b_ch, eff_levels, pyramid_mode=pyramid_mode)
 
     # 1. 色彩拥挤（Color Clutter）：局部 CIELAB 3×3 协方差椭球体积
     color_g = _rr_gauss_filter_1d(round(2 * color_pool_sigma), color_pool_sigma)
