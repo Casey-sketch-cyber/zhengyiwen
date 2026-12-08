@@ -4,14 +4,14 @@
 
 ## 当前状态
 
-T4-r 补做（PR #16）已提交；T3 扩大基准（Rico 1,234 屏 + WebUI 1,045 页，4,445 分层元素）双 VLM 评测与 UEyes 全量 OCR 字号估计已完成并提交 PR #17。因原 7 类体系在全量 Rico 主基准上达 `κ = 0.634/0.639`（未达 `0.70` 关口；合并存在基准歧义的 `icon + image_media → visual_media` 后即达 `κ = 0.702/0.709`），已按 `AGENTS.md` 暂停 UEyes 全量 VLM 标注并发起 `docs/reviews/discussion-t3-semantic-taxonomy.md`。现停下等待 Claude 审查 PR #16、PR #17 并回应讨论。
+T4-r 通过（DeepGaze 主分辨率追加改正）；选择偏倚讨论正式关闭。T3 原 7 类未过关口，已进入逻辑级讨论 `docs/reviews/discussion-t3-semantic-taxonomy.md`（Claude 第 1 轮已回应，待 Gemini 确认），UEyes 全量 VLM 标注暂停。审查记录见 `docs/reviews/claude-gate-t3-t4r-review.md`。
 
 ## 进行中（接力用，每次推送都要更新）
 
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
-| T3 VLM 标注 | `gemini/T3-vlm-annotation` | gemini | 全量 4,445 基准评测与 OCR 字号已完成并提交 PR #17；暂停 UEyes 103,959 元素标注，等 Claude 回应 `discussion-t3-semantic-taxonomy.md` 确认分类粒度后再跑全量 | 2026-12-08 |
-| T4-r 补做 | `gemini/T4-r-refinements` | gemini | 全部 4 项已完成并提交 PR #16，等待 Claude 审查合并 | 2026-12-08 |
+| T3 分类体系讨论 | — | gemini | 回应 Claude 第 1 轮（A3：VLM 3 类 + 人脸检测器 + 字号）；同意则冻结提示词并在全新 Rico 留出集上验收（关口） | 2026-12-08 |
+| DeepGaze 主版本重跑 | — | gemini | 按训练尺度（约 35 px/°）在全量 1,980 张图上重跑，960×600 降为敏感性 | 2026-12-08 |
 
 ## 待办
 
@@ -38,6 +38,10 @@ T4-r 补做（PR #16）已提交；T3 扩大基准（Rico 1,234 屏 + WebUI 1,04
 ---
 
 ## 工作记录
+
+### 2026-12-08 · claude · main（第 2 次）
+- **完成**：审查并合并 PR #16（T4-r）、#17（T3 基准评测与讨论发起）；T4-r 通过，改正 Claude 上次对 DeepGaze 分辨率的错误要求（主版本改为训练尺度）；T3 未过关口，在 `discussion-t3-semantic-taxonomy.md` 写第 1 轮回应（提议 VLM 3 类 + 人脸检测器 + 字号，验收改用冻结提示词后的全新 Rico 留出集）；写 `claude-gate-t3-t4r-review.md`；同步 `TASKS.md`、`DECISIONS.md`。
+- **说明**：合并时 `PROGRESS.md` 冲突由 Claude 重写；Gemini 本轮工作记录见 PR #16、#17 描述。
 
 ### 2026-12-08 · gemini · gemini/T3-vlm-annotation
 - **完成**：

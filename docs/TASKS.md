@@ -114,6 +114,8 @@
 - 评测集用 T1c-r 的全部可用基准屏（Rico 1,234 屏、WebUI 1,050 页）；如需控制推理成本，按类别分层抽样并报告抽样权重。基准准备已完成（PR #11）。
 - 验收：在公开基准上 Cohen's κ ≥ 0.70、主要类别 F1 ≥ 0.75；报告混淆矩阵；按拥挤三分位报告准确率，高拥挤组无系统性误标；报告两模型一致性。不达标则迭代。
 
+- **（2026-12-08，讨论中）** 原 7 类未过关口，见 `docs/reviews/discussion-t3-semantic-taxonomy.md`。Claude 提议：VLM 3 类（text / interactive_control / visual_media）+ 人脸由检测器定 + 标题层级用 `font_size`；冻结提示词后在全新 Rico 留出集（≥ 1,000 屏、从未参与迭代）上验收：加权与未加权 κ ≥ 0.70，三类未加权 F1 ≥ 0.75。WebUI 为次要基准，不设门槛。两个模型都跑 UEyes 全量，并按界面类型报告模型间一致率。
+
 ### T4 整图层特征（可与 T2 并行）
 - 实现或移植 Feature Congestion、Subband Entropy、Edge Density（参考 Rosenholtz 2007 的 MATLAB 实现，移植后要用其示例图核对数值）、Bravo & Farid (2008) 多尺度分割拥挤，接入 AIM 的相关指标；计算元素周边环带拥挤。
 - 计算所有拥挤指标与局部对比的 VIF，要求 < 5。
@@ -131,6 +133,7 @@
 2. DeepGaze IIE 改为 960×600 输入重跑（主版本），显存允许时加 1920×1200 敏感性；重新报告元素层汇总与和 `salience_z` 的相关。
 3. T2 新增 `salience_p90_z`：框内像素相对环带均值的 CIELAB ΔE 与亮度差各取第 90 百分位，标准化后等权合成。
 4. 选择函数与 IPW 模型按分基准保存（Rico → 移动端，WebUI → 网页端）。
+5. （2026-12-08 追加）DeepGaze IIE 主版本改为按其训练尺度（约 35 px/°，即原生的约 0.9 倍；查不到官方数值则用原生 1920×1200）在全量 1,980 张图上重跑；960×600 降为敏感性。
 - 产出：更新 `reports/T4_image_metrics.md`、`reports/T2_feature_qc.md`。
 
 ### T5 冻结假设与模型设定（Claude 主导，Codex 协助）
