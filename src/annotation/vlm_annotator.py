@@ -57,6 +57,27 @@ ROLE_LETTER_MAP: dict[str, str] = {
     "G": "image_media",
 }
 
+ROLE_3_LETTER_MAP: dict[str, str] = {
+    "A": "text",
+    "B": "interactive_control",
+    "C": "visual_media",
+}
+
+_ROLE_3_ALIASES: dict[str, str] = {
+    "text": "text",
+    "heading_title": "text",
+    "body_text": "text",
+    "interactive_control": "interactive_control",
+    "interactive": "interactive_control",
+    "button_cta": "interactive_control",
+    "input_control": "interactive_control",
+    "navigation": "interactive_control",
+    "visual_media": "visual_media",
+    "visual": "visual_media",
+    "icon": "visual_media",
+    "image_media": "visual_media",
+}
+
 
 def resize_keep_aspect(
     img: Image.Image,
@@ -205,6 +226,96 @@ def build_role_prompt_texts(
             'Classify the element inside the RED box. Reply ONLY with JSON: {"role": "<label>"}.'
         )
     return system_prompt, user_prompt
+
+
+def build_role_prompt_texts_a3(
+    box: tuple[float, float, float, float] | list[float],
+    img_w: int,
+    img_h: int,
+    output_format: str = "letter",
+) -> tuple[str, str]:
+    """冻结版 A3 三类（text / interactive_control / visual_media）双图提示文本构造器。
+
+    本提示词在全新 Rico 留出集验收前冻结并提交记录 commit 哈希，验收期间不得更改。
+    """
+    x1, y1, x2, y2 = float(box[0]), float(box[1]), float(box[2]), float(box[3])
+    cx = ((x1 + x2) * 0.5) / max(1.0, float(img_w))
+    cy = ((y1 + y2) * 0.5) / max(1.0, float(img_h))
+    rw = (x2 - x1) / max(1.0, float(img_w))
+    rh = (y2 - y1) / max(1.0, float(img_h))
+
+    role_defs = (
+        "A. text: Non-button informational or editorial text — page/section/card/poster headings "
+        "and titles, paragraphs, descriptions, list-item text, captions, dates/timestamps, prices, "
+        "static form labels, or plain inline text links without a button box or action-button role.\n"
+        "B. interactive_control: Interactive UI controls, text buttons, form inputs, and navigation "
+        "controls — filled/outlined buttons, clickable action/CTA text buttons (e.g., OK, Cancel, "
+        "Save, Skip, Next, Sign In, Log In, Buy, Submit, Allow, Close, Continue, More, clickable "
+        "tab labels like FAVORITES/CURRENCIES), text input fields (including underlined Material "
+        "Design inputs with placeholder/entered text and a small label above), search bars, "
+        "checkboxes, radio buttons, toggle switches, sliders, dropdowns, steppers, date pickers, "
+        "and navigation bars or pagination/carousel dot indicators.\n"
+        "C. visual_media: Non-text graphical or visual elements — small UI icons and vector glyphs "
+        "(back arrow, menu hamburger, search magnifying glass, star, heart, share, settings gear, "
+        "close X, social icon — even when clickable with no text), brand logos/badges, photographs, "
+        "avatars/portraits, product thumbnails, illustrations, colorful graphics/flags, banner ads, "
+        "map views, and video previews."
+    )
+
+    if output_format == "letter":
+        system_prompt = (
+            "You are an expert UI semantic role classifier. Classify the SINGLE element strictly "
+            "inside the RED bounding box in Image 1 (full screen) and Image 2 (zoomed crop) into "
+            "EXACTLY ONE option:\n"
+            f"{role_defs}\n"
+            "Key boundary rules:\n"
+            "- Any standalone icon/glyph with NO text label (even if clickable) is C. visual_media.\n"
+            "- Any text entry box (even if it contains text/placeholder) or labeled action/tab button is B. interactive_control.\n"
+            "- Static headings, labels, list descriptions, and plain text without button styling are A. text.\n"
+            "Reply with ONLY ONE uppercase letter (A, B, or C)."
+        )
+        user_prompt = (
+            f"Box relative to screen: center=({cx:.2f}, {cy:.2f}), w={rw:.3f}, h={rh:.3f}.\n"
+            "Which single letter (A, B, or C) best classifies the element inside the RED box?"
+        )
+    else:
+        system_prompt = (
+            "You are an expert UI semantic role classifier. Classify the SINGLE element strictly "
+            "inside the RED bounding box in Image 1 (full screen) and Image 2 (zoomed crop) into "
+            "EXACTLY ONE role:\n"
+            f"{role_defs}\n"
+            'Output ONLY valid JSON: {"role": "<label>"}.'
+        )
+        user_prompt = (
+            f"Box relative to screen: center=({cx:.2f}, {cy:.2f}), w={rw:.3f}, h={rh:.3f}.\n"
+            'Classify the element inside the RED box. Reply ONLY with JSON: {"role": "<label>"}.'
+        )
+    return system_prompt, user_prompt
+
+
+def parse_role_output_a3(raw_text: str) -> str | None:
+    """确定性解析 A3 三类 VLM 输出（支持单字母 A/B/C、JSON 与标准类名）。"""
+    if not raw_text:
+        return None
+    s = str(raw_text).strip()
+    m_let = re.fullmatch(r"[\s\"'`]*([A-C])[\s\"'`.,:]*", s)
+    if m_let:
+        return ROLE_3_LETTER_MAP[m_let.group(1)]
+    json_match = re.search(r"\{[^{}]*\}", s, flags=re.DOTALL)
+    if json_match:
+        try:
+            obj = json.loads(json_match.group(0))
+            if isinstance(obj, dict) and "role" in obj:
+                val = str(obj["role"]).strip().lower()
+                if val in _ROLE_3_ALIASES:
+                    return _ROLE_3_ALIASES[val]
+        except Exception:
+            pass
+    low = s.lower()
+    for role in ("interactive_control", "visual_media", "text"):
+        if re.search(rf"\b{re.escape(role)}\b", low):
+            return role
+    return None
 
 
 def parse_role_output(raw_text: str) -> str | None:

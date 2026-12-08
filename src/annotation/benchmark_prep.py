@@ -28,6 +28,26 @@ ROLES_RICO_EVAL: tuple[str, ...] = (
     "image_media",
 )
 
+ROLES_3_VLM: tuple[str, ...] = (
+    "text",
+    "interactive_control",
+    "visual_media",
+)
+
+A3_COLLAPSE_MAP: dict[str, str] = {
+    "heading_title": "text",
+    "body_text": "text",
+    "text_content": "text",
+    "text": "text",
+    "button_cta": "interactive_control",
+    "navigation": "interactive_control",
+    "input_control": "interactive_control",
+    "interactive_control": "interactive_control",
+    "icon": "visual_media",
+    "image_media": "visual_media",
+    "visual_media": "visual_media",
+}
+
 
 def load_t3_role_config(config_path: Path | None = None) -> dict[str, Any]:
     """加载 `configs/t3_semantic_roles.yaml` 语义角色与映射规则配置。"""
@@ -55,6 +75,11 @@ def collapse_role_for_rico_eval(
     cfg = config or load_t3_role_config()
     collapse: dict[str, str] = cfg["rico_eval_collapse"]
     return collapse.get(role, role)
+
+
+def collapse_role_to_a3_3class(role: str) -> str:
+    """将原 7 类或 Rico 6 类角色确定性折叠为冻结版 A3 三类（text / interactive_control / visual_media）。"""
+    return A3_COLLAPSE_MAP.get(str(role).strip(), str(role).strip())
 
 
 def map_webui_labels_to_role(

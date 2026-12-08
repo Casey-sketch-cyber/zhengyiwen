@@ -7,7 +7,9 @@ import pandas as pd
 from PIL import Image
 
 from src.annotation.benchmark_prep import (
+    ROLES_3_VLM,
     ROLES_7,
+    collapse_role_to_a3_3class,
     compute_classification_metrics,
     compute_inter_model_agreement,
     stratified_sample_with_weights,
@@ -15,8 +17,10 @@ from src.annotation.benchmark_prep import (
 from src.annotation.vlm_annotator import (
     build_dual_images,
     build_role_prompt_texts,
+    build_role_prompt_texts_a3,
     estimate_ocr_font_sizes,
     parse_role_output,
+    parse_role_output_a3,
 )
 
 
@@ -122,3 +126,25 @@ def test_estimate_ocr_font_sizes_viewport_scaling() -> None:
     assert abs(out.loc[0, "font_size_deg"] - (40.0 / 39.4)) < 1e-6
     assert np.isnan(out.loc[2, "font_size_screen_px"])
     assert np.isnan(out.loc[2, "font_size_log"])
+
+
+def test_a3_3class_prompt_collapse_and_parser() -> None:
+    """验证冻结版 A3 三类折叠规则、提示词与输出解析器。"""
+    assert collapse_role_to_a3_3class("heading_title") == "text"
+    assert collapse_role_to_a3_3class("body_text") == "text"
+    assert collapse_role_to_a3_3class("button_cta") == "interactive_control"
+    assert collapse_role_to_a3_3class("input_control") == "interactive_control"
+    assert collapse_role_to_a3_3class("navigation") == "interactive_control"
+    assert collapse_role_to_a3_3class("icon") == "visual_media"
+    assert collapse_role_to_a3_3class("image_media") == "visual_media"
+
+    sys_p, usr_p = build_role_prompt_texts_a3((50, 100, 250, 160), img_w=1000, img_h=1000)
+    for role in ROLES_3_VLM:
+        assert role in sys_p
+    assert "A, B, or C" in usr_p
+
+    assert parse_role_output_a3("A") == "text"
+    assert parse_role_output_a3("B") == "interactive_control"
+    assert parse_role_output_a3("C") == "visual_media"
+    assert parse_role_output_a3('{"role": "visual_media"}') == "visual_media"
+    assert parse_role_output_a3("invalid_token") is None
