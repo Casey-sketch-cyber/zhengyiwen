@@ -1,0 +1,8 @@
+{
+  "ueyes_ocr_font_sizes.parquet": {
+    "rows": 103959,
+    "n_text_elements": 68572,
+    "bytes": 874577,
+    "sha256": "59386fee5aa6d8da58ea6c7b781f4b46cb49c03f246b1270143c91d1a23481d7"
+  }
+}

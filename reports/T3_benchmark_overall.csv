@@ -1,0 +1,9 @@
+dataset,model,weighting,n_samples,total_weight,accuracy,cohens_kappa,macro_f1,parse_errors
+rico,primary,unweighted,2072,2072.0,0.7027,0.6337,0.6798,0
+rico,primary,weighted,2072,18830.0,0.732,0.6391,0.6219,0
+rico,secondary,unweighted,2072,2072.0,0.6313,0.5488,0.5947,0
+rico,secondary,weighted,2072,18830.0,0.7057,0.5996,0.5656,0
+webui,primary,unweighted,2373,2373.0,0.6009,0.5226,0.5269,0
+webui,primary,weighted,2373,30741.0,0.6454,0.3103,0.4359,0
+webui,secondary,unweighted,2373,2373.0,0.5668,0.484,0.5113,0
+webui,secondary,weighted,2373,30741.0,0.6985,0.3278,0.4072,0

@@ -95,27 +95,32 @@ webui_skip_only_labels:
   - LayoutTableCell
   - separator
 
-# 3. 开源视觉语言模型双图提示模板（T3 正式推理前在 DECISIONS.md 锁定具体权重 commit）
+# 3. 开源视觉语言模型双图提示模板与精确权重版本（T3 全量基准评测锁定；待讨论定案后写入 DECISIONS.md）
 vlm_candidates:
-  primary_candidate: "Qwen/Qwen2.5-VL-7B-Instruct"
-  secondary_candidate: "OpenGVLab/InternVL2_5-8B"
+  primary_model: "Qwen/Qwen3-VL-8B-Instruct"
+  primary_revision: "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b"
+  primary_license: "apache-2.0"
+  secondary_model: "OpenGVLab/InternVL3-8B-hf"
+  secondary_revision: "259a3b64a14623c0ec91a045cb43f7c5af5fa6af"
+  secondary_license: "other"
   inference_params:
-    temperature: 0.0
-    max_new_tokens: 32
-    top_p: 1.0
+    mode: "logit"
+    dtype: "bfloat16"
+    attn_implementation: "sdpa"
     do_sample: false
+    temperature: 0.0
+    primary_full_max_side: 768
+    primary_crop_max_side: 336
+    secondary_full_max_side: 448
+    secondary_crop_max_side: 224
+    secondary_max_patches: 1
+    red_box_outward_pad_px: 3
+    crop_margin_ratio: 0.45
 
 prompt_template:
-  system: >
-    You are a strict UI element semantic role classifier. Classify the target UI element
-    marked by a red bounding box in Image 1 (full screen) and shown zoomed-in in Image 2
-    into exactly ONE of the 7 allowed labels:
-    heading_title, body_text, button_cta, navigation, input_control, icon, image_media.
-    Output JSON only: {"role": "<label>"}.
-  user: >
-    Image 1 shows the full UI screenshot with the target element highlighted in red.
-    Image 2 is a zoomed crop of the target element.
-    Return only valid JSON with key "role" chosen from the 7 allowed labels.
+  version: "v4"
+  output_format: "letter"
+  note: "完整系统与用户提示文本由 src/annotation/vlm_annotator.py::build_role_prompt_texts 确定性生成。"
 
 acceptance_thresholds:
   min_cohens_kappa: 0.70
