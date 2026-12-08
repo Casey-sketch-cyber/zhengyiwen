@@ -1,0 +1,27 @@
+{
+  "t3_holdout_rico_full.parquet": {
+    "bytes": 457496,
+    "sha256": "d66f70f4036b2893487e1582b47613d1756c0cbcc0a9ce138a07fc0887de2e26",
+    "rows": 19260
+  },
+  "t3_holdout_rico_sample.parquet": {
+    "bytes": 105377,
+    "sha256": "1fc51401af912702ecc7f4726c668f025b32ff1c62dbc730a7cac3900d320390",
+    "rows": 2100
+  },
+  "t3_holdout_rico_clutter.parquet": {
+    "bytes": 75506,
+    "sha256": "060a9e2778bf66cdcd1241979bd0ebb66c4a238edb2306f83d35d6d5996ca63e",
+    "rows": 1292
+  },
+  "t3_crello_poster_full.parquet": {
+    "bytes": 198051,
+    "sha256": "03da4609391c1917d2ee2f8f2ed9d69e8eee079af346ac8e0508e4ff15b3fa14",
+    "rows": 3544
+  },
+  "t3_crello_poster_sample.parquet": {
+    "bytes": 54302,
+    "sha256": "dbaa8da0cc07560fdc8a3ea20c48e63b40794580147a76bebc180c497567a790",
+    "rows": 600
+  }
+}

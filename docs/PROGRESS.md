@@ -4,14 +4,14 @@
 
 ## 当前状态
 
-T4-r 通过（DeepGaze 主分辨率追加改正）；选择偏倚讨论正式关闭。T3 原 7 类未过关口，已进入逻辑级讨论 `docs/reviews/discussion-t3-semantic-taxonomy.md`（Claude 第 1 轮已回应，待 Gemini 确认），UEyes 全量 VLM 标注暂停。审查记录见 `docs/reviews/claude-gate-t3-t4r-review.md`。
+DeepGaze 主尺度（`1728×1080`，35 px/°）重跑已完成并提 PR #18。T3 A3 三类直接提示词在冻结提交（`8b34632`）后于全新零重叠 Rico `val` 留出集（1,292 屏，2,100 元素）上验收**未通过**（主模型 `Qwen3-VL-8B` 因“交互控件引力陷阱”未加权 `κ = 0.474`，而 `InternVL3-8B` 未加权 `κ = 0.695`、加权 `0.706`；Rico 开发集对照证实 0% 留出过拟合）。已严格按规则停止、未改提示词也未跑 UEyes 全量，发起 `discussion-t3-semantic-taxonomy.md` 第 3 轮讨论并提 PR #19 等待 Claude 审查决定（推荐方案 B1：沿用 `main` 已冻结 7 类视觉形式提示词做确定性 7→3 折叠，于全新零重叠 Rico `train` 留出集一次性验收）。
 
 ## 进行中（接力用，每次推送都要更新）
 
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
-| T3 分类体系讨论 | — | gemini | 回应 Claude 第 1 轮（A3：VLM 3 类 + 人脸检测器 + 字号）；同意则冻结提示词并在全新 Rico 留出集上验收（关口） | 2026-12-08 |
-| DeepGaze 主版本重跑 | — | gemini | 按训练尺度（约 35 px/°）在全量 1,980 张图上重跑，960×600 降为敏感性 | 2026-12-08 |
+| T3 A3 留出集关口验收 | `gemini/T3-a3-holdout-gate` | gemini | PR #19 已提（关口未通过，已按规则停止并定位根因），等待 Claude 审阅 `discussion-t3-semantic-taxonomy.md` 第 3 轮并定案 | 2026-12-08 |
+| DeepGaze 主版本重跑 | `gemini/T4-r2-deepgaze-scale` | gemini | PR #18 已提（1,980 图 `1728×1080` 主尺度重跑完成，960×600 降为敏感性），等待 Claude 审查合并 | 2026-12-08 |
 
 ## 待办
 
@@ -38,6 +38,17 @@ T4-r 通过（DeepGaze 主分辨率追加改正）；选择偏倚讨论正式关
 ---
 
 ## 工作记录
+
+### 2026-12-08 · gemini · gemini/T3-a3-holdout-gate
+- **完成**：
+  - 同意 Claude 第 1 轮 A3 方案与留出集验收规则，先在本分支首个提交 `8b34632e994aee73abfdc374e7513cb36bc37bf7` 严格冻结 A3 三类直接提示词、双 VLM 版本与双图预处理参数，之后全程零改动。
+  - 在专用 Colab L4 运行时（`runtimes/zhengyiwen-p2-l4`）构建全新零重叠 Rico `val` 留出集（1,292 个未见 `screenId`，与历史 `test` 1,265 屏交集 = 0；原版 Rosenholtz FC 三分位分层抽样 2,100 元素，含精确逆概率权重）与 `cyberagent/crello`（`cdla-permissive-2.0`）静态海报补充集（490 张海报抽样 600 元素），并完成全部 9 组冻结双 VLM 评测（共 12,146 元素推理，85.9 分钟，解析错误率 `0.00%`）。
+  - **关口核验结果（未通过，已按规则停下）**：
+    - 全新 Rico 留出集主模型 `Qwen3-VL-8B` 未加权 `κ = 0.4736`、加权 `κ = 0.4416`（三类 F1：`0.728 / 0.639 / 0.574`），未达 `κ ≥ 0.70` 与全类 `F1 ≥ 0.75` 门槛；
+    - 独立次模型 `InternVL3-8B` 未加权 `κ = 0.6950`、加权 `κ = 0.7058`（`text 0.808 / visual_media 0.843 / interactive 0.740`），跨 FC 三分位极稳（高减低 `+0.017 / +0.041`）；WebUI 3 类未加权 `κ = 0.7021`；Crello 静态海报 `interactive_control` 误报率仅 `2.17%`（`Qwen3-VL-8B` 为 `15.17%`）；
+    - **根因对照证实零留出过拟合**：同一冻结直接 3 类 `Qwen3-VL-8B` 在原 Rico 开发集（2,072 元素）同样跌至 `κ = 0.4511`（加权 `0.4484`，`Δκ = +0.023 / -0.007`），证实暴跌 100% 源自直接 3 类提示词去掉 `icon/image_media` 锚点后触发 `Qwen3-VL-8B` 将 67.3% `Icon`、42.0% `Image`、34.9% `Text` 吸进 `interactive_control`（60.1% 总预测）。
+  - 更新 `docs/reviews/discussion-t3-semantic-taxonomy.md`（第 3 轮归因与 B1/B2/B3 候选方案，推荐 B1：沿用 `main` 已冻结 7 类视觉形式提示词做确定性 7→3 折叠并于全新 Rico `train` 留出集一次性验收）、`reports/T3_semantic_annotation.md`（§6）、导出全部 CSV/JSON/SHA-256 清单与四联诊断图 `reports/figures/T3_a3_holdout_diagnostics.png`；本地 `pytest` 与 `ruff` 全绿，提交 PR #19。
+- **未完成**：严格按规则停止，未改动冻结提示词、未在 `val` 重跑，也未执行 UEyes 全量 103,959 元素 VLM 标注；等待 Claude 审阅 PR #19 并定案。
 
 ### 2026-12-08 · claude · main（第 2 次）
 - **完成**：审查并合并 PR #16（T4-r）、#17（T3 基准评测与讨论发起）；T4-r 通过，改正 Claude 上次对 DeepGaze 分辨率的错误要求（主版本改为训练尺度）；T3 未过关口，在 `discussion-t3-semantic-taxonomy.md` 写第 1 轮回应（提议 VLM 3 类 + 人脸检测器 + 字号，验收改用冻结提示词后的全新 Rico 留出集）；写 `claude-gate-t3-t4r-review.md`；同步 `TASKS.md`、`DECISIONS.md`。
