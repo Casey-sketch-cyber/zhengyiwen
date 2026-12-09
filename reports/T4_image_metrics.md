@@ -334,4 +334,27 @@ FC 相对误差从旧版 `0.32%–2.30%` 骤降约 **25 倍**至 **`0.033%–0.1
 - `data/interim/ueyes_element_deepgaze_1920_sens.parquet`（10,338 行，200 图敏感性对照）
 - 本地 `.\.venv\Scripts\pytest.exe -v`（**43/43 通过**）与 `.\.venv\Scripts\ruff.exe check .` 全绿；两张更新诊断图已视觉检查无误。
 
+---
+
+## 12. T4-r2 补正：DeepGaze IIE 主版本改为官方训练尺度（`1728×1080`，约 `35 px/°`）全量重跑
+
+按 `docs/reviews/claude-gate-t3-t4r-review.md` 与 `docs/DECISIONS.md`（2026-12-08）决定，经核查 DeepGaze IIE（Linardos et al., 2021）及 MIT1003 官方标准，模型训练尺度为 **`35 px/°`**；对照 UEyes 原生呈现尺度（`1920×1200`，约 `38.8–39.4 px/°`），等比缩放 `0.9×` 即 **`1728×1080`**（精确对齐 `35 px/°`）。我们在专用 L4 GPU 运行时 `runtimes/zhengyiwen-p2-l4` 上通过 [scripts/run_t4r2_deepgaze_primary.py](../scripts/run_t4r2_deepgaze_primary.py) 与 [scripts/merge_t4r2_deepgaze_primary.py](../scripts/merge_t4r2_deepgaze_primary.py) 完成全量 **1,980 张图 / 103,959 元素** 重跑，并将原 `960×600` 全量结果降级保留为敏感性列（`deep_saliency_*_960_sens`）。完整摘要见 [outputs/t4/t4r2_deepgaze_1728_summary.json](../outputs/t4/t4r2_deepgaze_1728_summary.json)。
+
+- **计算精度与显存**：10 图先导核对显示 `bf16 autocast` 与 `fp32` 像素级最小相关高达 **`r = 0.999950`**，单图耗时 `1.02 s`（总耗时 `33.6 min`），峰值显存仅 **`1.21 GB`**，全表 **0 缺失值**。
+- **跨分辨率相关性（印证 `1728×1080` 作为主版本的必要性）**：
+  - **`1728×1080`（主）vs 原生 `1920×1200`**（200 图 / 10,338 元素）：**Pearson `r = 0.9723`、Spearman `ρ = 0.9633`**（对数密度 `r = 0.9689, ρ = 0.9628`），与原生显示尺度几乎等价；
+  - **`1728×1080`（主）vs `960×600`（降级敏感性）**（全量 103,959 元素）：**Pearson `r = 0.7866`、Spearman `ρ = 0.7901`**（对数密度 `r = 0.8009, ρ = 0.7887`）。
+- **元素类型相对注视密度进一步锐化（N = 103,959）**：
+  - **`face`**（n = 2,200）：均值 **`3.459`**（中位数 `2.911`），对数均值 **`+0.785`**（中位数 `+0.940`；对比 `960×600` 为 `2.351`、`320×200` 为 `1.435`）；
+  - **`text`**（n = 68,572）：均值 **`2.720`**（中位数 `2.040`），对数均值 **`+0.547`**（中位数 `+0.613`）；
+  - **`non_text`**（n = 33,187）：均值 **`2.055`**（中位数 `1.507`），对数均值 **`+0.117`**（中位数 `+0.172`）。
+- **与底层显著性相关及更新后全变量 VIF**：
+  - `corr(deep_saliency_z, salience_z)` = **`r = +0.0904`（`ρ = +0.1808`）**，`deep_saliency_log_z` = **`r = +0.1351`（`ρ = +0.1793`）**；与 `salience_p90_z` 为 `r = +0.0914`（log 版 `+0.1853`）；
+  - 更新后的全变量 [T4_full_vif.csv](T4_full_vif.csv) 显示 `M2_plus_deep_saliency`（`deep_saliency_z = 1.197`，最高 `y_norm = 4.683`）与 `M2_p90_salience` 全部连续变量严格 **`VIF < 5`**（四联图 Panel B & D 已同步重绘并视觉核验）。
+- **更新持久化清单**（[outputs/manifest/t4_element_checksums.json](../outputs/manifest/t4_element_checksums.json)）：
+  - `data/interim/ueyes_element_clutter_saliency.parquet`（103,959 行，含主版 `1728×1080` 及敏感性列 `*_960_sens`）；
+  - `data/interim/ueyes_image_deep_saliency.parquet`（1,980 行，`1728×1080` 主版，SHA-256 `a63665034203...`）；
+  - `data/interim/ueyes_image_deep_saliency_960_sens.parquet`（1,980 行，`960×600` 敏感性归档）。
+
+
 

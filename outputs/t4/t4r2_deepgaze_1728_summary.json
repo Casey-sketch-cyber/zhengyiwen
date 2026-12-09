@@ -1,0 +1,88 @@
+{
+  "primary_scale_spec": {
+    "viewport": [
+      1728,
+      1080
+    ],
+    "target_ppd": 35.0,
+    "scale_vs_ueyes_1920x1200": 0.9,
+    "precision": "bf16_autocast",
+    "fp32_vs_bf16_10img_min_r": 0.9999502037381685,
+    "peak_vram_gb": 1.212632064
+  },
+  "primary_1728x1080": {
+    "n_images": 1980,
+    "n_elements": 103959,
+    "sha256_elem": "c9ae5c9c348ea2a4ebec14aaeddf063aa572f1bbc90757b23db2ba71b04323eb",
+    "sha256_img": "a63665034203f4c6b472a322a16ef2a586717b2405c4c9d2a349a03bd2b44d95",
+    "bytes_elem": 6225665,
+    "bytes_img": 64737
+  },
+  "cross_resolution_corr": {
+    "vs_960x600_full": {
+      "n_elements": 103959,
+      "mean_pearson_r": 0.7866331577509861,
+      "mean_spearman_rho": 0.7901174211507923,
+      "log_pearson_r": 0.8008648222051034,
+      "log_spearman_rho": 0.788684053384311
+    },
+    "vs_1920x1200_200imgs": {
+      "n_elements": 10338,
+      "mean_pearson_r": 0.9723018815291788,
+      "mean_spearman_rho": 0.9632778614583473,
+      "log_pearson_r": 0.9688588498581348,
+      "log_spearman_rho": 0.9627651511578244
+    }
+  },
+  "by_element_type": {
+    "face": {
+      "n": 2200,
+      "mean_rel": 3.4594,
+      "med_rel": 2.9105,
+      "mean_log": 0.7854,
+      "med_log": 0.9402
+    },
+    "non_text": {
+      "n": 33187,
+      "mean_rel": 2.0553,
+      "med_rel": 1.5069,
+      "mean_log": 0.1165,
+      "med_log": 0.1717
+    },
+    "text": {
+      "n": 68572,
+      "mean_rel": 2.7202,
+      "med_rel": 2.0397,
+      "mean_log": 0.5466,
+      "med_log": 0.613
+    }
+  },
+  "correlations_with_t2": {
+    "deep_saliency_z__vs__salience_z": {
+      "pearson_r": 0.0904,
+      "spearman_rho": 0.1808
+    },
+    "deep_saliency_z__vs__salience_p90_z": {
+      "pearson_r": 0.0914,
+      "spearman_rho": 0.1702
+    },
+    "deep_saliency_z__vs__deep_saliency_z_960_sens": {
+      "pearson_r": 0.7866,
+      "spearman_rho": 0.7901
+    },
+    "deep_saliency_log_z__vs__salience_z": {
+      "pearson_r": 0.1351,
+      "spearman_rho": 0.1793
+    },
+    "deep_saliency_log_z__vs__salience_p90_z": {
+      "pearson_r": 0.1853,
+      "spearman_rho": 0.1827
+    },
+    "deep_saliency_log_z__vs__deep_saliency_z_960_sens": {
+      "pearson_r": 0.6525,
+      "spearman_rho": 0.7626
+    }
+  },
+  "m2_max_vif": 4.682631797838192,
+  "m2_deep_saliency_vif": 1.1973120112535098
+}

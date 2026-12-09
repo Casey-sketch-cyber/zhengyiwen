@@ -1,5 +1,5 @@
 {
-  "task": "T4r_element_clutter_deepgaze960_vif_split_ipw",
+  "task": "T4r2_element_clutter_deepgaze1728_primary_960_sens",
   "fc_pyramid_mode": "rosenholtz_orig_5tap",
   "fc_kernel": [
     0.05,
@@ -12,10 +12,10 @@
     960,
     600
   ],
-  "deepgaze_model": "DeepGazeIIE (pretrained, uniform centerbias, fp32 primary / bf16 1920x1200 sens)",
+  "deepgaze_model": "DeepGazeIIE (pretrained, uniform centerbias, 1728x1080 ~35ppd primary bf16 [fp32 r=0.99995]; 960x600 & 1920x1200 sens)",
   "deepgaze_viewport_primary": [
-    960,
-    600
+    1728,
+    1080
   ],
   "deepgaze_sensitivity_1920x1200": {
     "attempted": true,
@@ -36,18 +36,43 @@
   "outputs": {
     "data/interim/ueyes_element_clutter_saliency.parquet": {
       "rows": 103959,
-      "bytes": 13570648,
-      "sha256": "87e3837bb59fe38648d0daa9e93f6d5b9204a15b741db02490e7d77ee0056fd4"
+      "bytes": 18702185,
+      "sha256": "80d58d893b799ecf92b3fec1fd34e971d693257fb9ac05e77058cb2879b893cc"
     },
     "data/interim/ueyes_image_deep_saliency.parquet": {
       "rows": 1980,
-      "bytes": 64392,
-      "sha256": "20b61039a49b19cae4add17d8bdb87acbbff0b544761405f82aff21973bebbe5"
+      "bytes": 64737,
+      "sha256": "a63665034203f4c6b472a322a16ef2a586717b2405c4c9d2a349a03bd2b44d95"
     },
     "data/interim/t4r_t1cr_final_benchmark.parquet": {
       "rows": 60374,
       "bytes": 5890115,
       "sha256": "85759d3f0644a67f79b11f207c443868170b521253c2737a3d02c13cd5071660"
+    },
+    "data/interim/ueyes_image_deep_saliency_960_sens.parquet": {
+      "rows": 1980,
+      "bytes": 64392,
+      "sha256": "20b61039a49b19cae4add17d8bdb87acbbff0b544761405f82aff21973bebbe5"
+    }
+  },
+  "deepgaze_viewport_sensitivity_full": [
+    960,
+    600
+  ],
+  "deepgaze_cross_resolution_corr": {
+    "vs_960x600_full": {
+      "n_elements": 103959,
+      "mean_pearson_r": 0.7866331577509861,
+      "mean_spearman_rho": 0.7901174211507923,
+      "log_pearson_r": 0.8008648222051034,
+      "log_spearman_rho": 0.788684053384311
+    },
+    "vs_1920x1200_200imgs": {
+      "n_elements": 10338,
+      "mean_pearson_r": 0.9723018815291788,
+      "mean_spearman_rho": 0.9632778614583473,
+      "log_pearson_r": 0.9688588498581348,
+      "log_spearman_rho": 0.9627651511578244
     }
   }
 }
