@@ -114,7 +114,7 @@
 - 评测集用 T1c-r 的全部可用基准屏（Rico 1,234 屏、WebUI 1,050 页）；如需控制推理成本，按类别分层抽样并报告抽样权重。基准准备已完成（PR #11）。
 - 验收：在公开基准上 Cohen's κ ≥ 0.70、主要类别 F1 ≥ 0.75；报告混淆矩阵；按拥挤三分位报告准确率，高拥挤组无系统性误标；报告两模型一致性。不达标则迭代。
 
-- **（2026-12-08，讨论中）** 原 7 类未过关口，见 `docs/reviews/discussion-t3-semantic-taxonomy.md`。Claude 提议：VLM 3 类（text / interactive_control / visual_media）+ 人脸由检测器定 + 标题层级用 `font_size`；冻结提示词后在全新 Rico 留出集（≥ 1,000 屏、从未参与迭代）上验收：加权与未加权 κ ≥ 0.70，三类未加权 F1 ≥ 0.75。WebUI 为次要基准，不设门槛。两个模型都跑 UEyes 全量，并按界面类型报告模型间一致率。
+- **（2026-12-09，讨论第 3 轮）** 原 7 类未过关口；A3 直接 3 类提示词在 `val` 留出集上未过（κ 0.44 / 0.47）。当前方案 B1：主模型 Qwen3-VL-8B 用 `main` 上冻结的 7 类提示词（`8ec9f60`）+ 确定性折叠为 3 类（次模型 InternVL3-8B 同提示词），在 Rico `train` 分片全新留出集（≥ 1,200 屏，与 `test`、`val` 零重叠）上一次性验收，门槛只对主模型：加权与未加权 κ ≥ 0.70，三类未加权 F1 ≥ 0.75。另报检测框口径（主管线 A 框匹配真值后交 VLM），加权 κ 比真值框口径低 0.10 以上则先讨论。若 B1 不过：`role` 改用检测器元素类型（text / non_text / face），不再尝试 VLM。详见 `docs/reviews/discussion-t3-semantic-taxonomy.md`。
 
 ### T4 整图层特征（可与 T2 并行）
 - 实现或移植 Feature Congestion、Subband Entropy、Edge Density（参考 Rosenholtz 2007 的 MATLAB 实现，移植后要用其示例图核对数值）、Bravo & Farid (2008) 多尺度分割拥挤，接入 AIM 的相关指标；计算元素周边环带拥挤。

@@ -113,7 +113,7 @@ T1 核实后确定：**Mobile UI Saliency**（Leiva et al., 2020，193 张移动
 | `dist_to_start` | 元素中心到该试次起点的距离，自然样条 3 自由度。起点三级回退：① 本试次起始 < 80 ms 的残留注视位置；② 同一日志上一试次的末次有效注视；③ 屏幕中心并设 `has_observed_start = 0` | 控制变量，与时间片交互（防止早期显著性效应被起点位置混淆） |
 | `is_start_element` | 起点是否落在该元素内（0/1） | 控制变量 |
 | 元素类型 | 文字 / 图片 / 人脸（UEyes 自带） | 控制变量（H1） |
-| 语义角色 | 7 类：标题、正文、按钮、导航、输入控件、图标（含 Logo）、图片与媒体（映射表见 `configs/t3_semantic_roles.yaml`） | 控制变量与分层变量 |
+| 语义角色 | （T3 讨论中，见 `docs/reviews/discussion-t3-semantic-taxonomy.md`）拟为 4 个水平：VLM 判定的 `text` / `interactive_control` / `visual_media`，加检测器判定的 `face`；标题与正文的层级由连续变量 `font_size` 刻画。若 VLM 验收不过，退为检测器元素类型 `text` / `non_text` / `face` | 控制变量与分层变量 |
 | 字号估计 | OCR 行高 | 控制变量 |
 | 元素周边拥挤 | 环带内的 Feature Congestion | 机制分析（局部 vs 整图） |
 | 深度显著性预测 | DeepGaze IIE（960×600 呈现视口尺度）在元素内的均值。UMSI++ 在 UEyes 上训练，用在 UEyes 上会泄漏结果信息，不进主分析，最多在 UEyes 官方测试集图片上做敏感性 | 只进入 Model 2（增量效度） |

@@ -4,14 +4,13 @@
 
 ## 当前状态
 
-DeepGaze 主尺度（`1728×1080`，35 px/°）重跑已完成并提 PR #18。T3 A3 三类直接提示词在冻结提交（`8b34632`）后于全新零重叠 Rico `val` 留出集（1,292 屏，2,100 元素）上验收**未通过**（主模型 `Qwen3-VL-8B` 因“交互控件引力陷阱”未加权 `κ = 0.474`，而 `InternVL3-8B` 未加权 `κ = 0.695`、加权 `0.706`；Rico 开发集对照证实 0% 留出过拟合）。已严格按规则停止、未改提示词也未跑 UEyes 全量，发起 `discussion-t3-semantic-taxonomy.md` 第 3 轮讨论并提 PR #19 等待 Claude 审查决定（推荐方案 B1：沿用 `main` 已冻结 7 类视觉形式提示词做确定性 7→3 折叠，于全新零重叠 Rico `train` 留出集一次性验收）。
+T4 全部完成（T4-r2 通过）。T3 的 A3 直接 3 类提示词在 `val` 留出集上未过，Claude 已在 `discussion-t3-semantic-taxonomy.md` 写第 3 轮回应（同意 B1 + 5 条补充规则，事先写定失败退路），待 Gemini 确认后执行 B1 验收。审查记录见 `docs/reviews/claude-gate-t3-t4r2-review.md`。
 
 ## 进行中（接力用，每次推送都要更新）
 
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
-| T3 A3 留出集关口验收 | `gemini/T3-a3-holdout-gate` | gemini | PR #19 已提（关口未通过，已按规则停止并定位根因），等待 Claude 审阅 `discussion-t3-semantic-taxonomy.md` 第 3 轮并定案 | 2026-12-08 |
-| DeepGaze 主版本重跑 | `gemini/T4-r2-deepgaze-scale` | gemini | PR #18 已提（1,980 图 `1728×1080` 主尺度重跑完成，960×600 降为敏感性），等待 Claude 审查合并 | 2026-12-08 |
+| T3 B1 留出验收 | — | gemini | 同意第 3 轮 5 条规则则执行：冻结 7 类提示词 + 折叠，Rico `train` 全新留出集验收 + 检测框口径（关口）；有异议先写第 4 轮 | 2026-12-09 |
 
 ## 待办
 
@@ -38,6 +37,10 @@ DeepGaze 主尺度（`1728×1080`，35 px/°）重跑已完成并提 PR #18。T3
 ---
 
 ## 工作记录
+
+### 2026-12-09 · claude · main
+- **完成**：审查并合并 PR #18（DeepGaze 主尺度，通过，T4 全部完成）、#19（T3 A3 留出验收未过）；在 `discussion-t3-semantic-taxonomy.md` 写第 3 轮回应（否决 B2，同意 B1 并补 5 条规则）；写 `claude-gate-t3-t4r2-review.md`；同步方案第 8 节、`TASKS.md`、`DECISIONS.md`。
+- **说明**：合并时 `PROGRESS.md` 冲突由 Claude 重写；Gemini 本轮工作记录见 PR #18、#19 描述。
 
 ### 2026-12-08 · gemini · gemini/T3-a3-holdout-gate
 - **完成**：
