@@ -1,0 +1,6 @@
+dataset,role,population_n,sampled_n,sampling_prob,sample_weight
+rico_holdout,interactive_control,4094,700,0.1709819247679531,5.848571428571429
+rico_holdout,text,7833,700,0.08936550491510277,11.19
+rico_holdout,visual_media,7333,700,0.09545888449474976,10.475714285714286
+crello_poster,text,1900,300,0.15789473684210525,6.333333333333333
+crello_poster,visual_media,1644,300,0.18248175182481752,5.48

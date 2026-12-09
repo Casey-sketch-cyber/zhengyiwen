@@ -1,10 +1,41 @@
 # T3 语义角色统一分类体系、公开基准映射表与 VLM 标注提示模板配置（方案 §6.2 & §8）
 # 所有模型、提示词与映射规则集中入库，确保零人工参与且完全可复现。
 
-version: "1.0"
+version: "2.0-A3-frozen"
 seed: 42
 
-# 本研究统一 7 类语义角色（互斥完备，支持 §7.8 同语义角色内分层内生性检验）
+# 冻结版 A3 语义角色体系（2026-12-08 达成一致，见 docs/reviews/discussion-t3-semantic-taxonomy.md）
+# - VLM 仅负责公开人工基准可验证的 3 类功能角色（text / interactive_control / visual_media）；
+# - 人脸元素由 YuNet 检测器直接定为 face（不经过 VLM），形成 Model 1 的 4 水平 role；
+# - 标题与正文层级由 OCR 连续字号（font_size_screen_px / font_size_log）刻画。
+roles_a3_vlm_3class:
+  - id: text
+    label_cn: "文本"
+    description: "非按钮类信息文本：标题、正文段落、列表项文字、说明标注、日期时间、价格、静态标签与无按钮样式的纯文本链接"
+  - id: interactive_control
+    label_cn: "交互控件"
+    description: "可点击文字按钮/CTA、行动号召、表单输入与状态控件（输入框、复选框、单选钮、开关、滑块、下拉框、步进器、日期选择器）及导航条/分页指示器"
+  - id: visual_media
+    label_cn: "视觉媒体与图标"
+    description: "非文本图形与视觉元素：小图标/矢量符号（含可点击纯图标）、徽标 Logo、照片、头像、产品缩略图、插图、横幅广告图、地图与视频预览"
+
+roles_a3_model1_4level:
+  - text
+  - interactive_control
+  - visual_media
+  - face
+
+# 原 7 类映射表向 A3 三类的确定性折叠规则（原 7 类结果归档于补充材料）
+a3_collapse_from_7class:
+  heading_title: text
+  body_text: text
+  button_cta: interactive_control
+  navigation: interactive_control
+  input_control: interactive_control
+  icon: visual_media
+  image_media: visual_media
+
+# 原 7 类定义保留用于追溯补充材料与向下兼容单元测试
 roles:
   - id: heading_title
     label_cn: "标题/大标"
@@ -118,11 +149,14 @@ vlm_candidates:
     crop_margin_ratio: 0.45
 
 prompt_template:
-  version: "v4"
+  version: "a3-v1-frozen"
+  taxonomy: "a3_3class"
   output_format: "letter"
-  note: "完整系统与用户提示文本由 src/annotation/vlm_annotator.py::build_role_prompt_texts 确定性生成。"
+  note: "A3 三类冻结提示文本由 src/annotation/vlm_annotator.py::build_role_prompt_texts_a3 确定性生成，冻结后不得在留出集上修改。"
 
 acceptance_thresholds:
-  min_cohens_kappa: 0.70
-  min_major_class_f1: 0.75
+  primary_benchmark: "rico_holdout_unseen"
+  min_cohens_kappa_unweighted: 0.70
+  min_cohens_kappa_weighted: 0.70
+  min_all_class_unweighted_f1: 0.75
   clutter_tertile_check: true

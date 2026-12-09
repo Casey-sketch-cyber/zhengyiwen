@@ -1,0 +1,47 @@
+{
+  "crello_a3_internvl3_8b.parquet": {
+    "bytes": 58886,
+    "sha256": "fbffa8f7c307fd153b9700738bc9d87325dc9bfd6881f75528cf03db71947b64",
+    "rows": 600
+  },
+  "crello_a3_qwen3_vl_8b.parquet": {
+    "bytes": 58828,
+    "sha256": "13c1d651623ccaf0f956514177292fb0bc2f281df8d143c530eaacc61894c469",
+    "rows": 600
+  },
+  "holdout_repeat_det_rev_400.parquet": {
+    "bytes": 42775,
+    "sha256": "ab38384cfbb2499e09602cf50f1547ee719fc342b3b61467e608de4973b740ab",
+    "rows": 400
+  },
+  "holdout_repeat_jitter_400.parquet": {
+    "bytes": 42825,
+    "sha256": "44311432b0c0cd1f54d5129ee9d27f4171b64e91da28201597e0f986e887836f",
+    "rows": 400
+  },
+  "holdout_rico_internvl3_8b.parquet": {
+    "bytes": 116619,
+    "sha256": "71fb678f441edb81e44a00562ecbf117b4d6f57efa7b341bca9becc4ea34f981",
+    "rows": 2100
+  },
+  "holdout_rico_qwen3_vl_8b.parquet": {
+    "bytes": 114630,
+    "sha256": "31117acd1f16530fb8e22fa38d262c94d4b542352057c0d411782ed7b88165fa",
+    "rows": 2100
+  },
+  "rico_dev_a3_qwen3_vl_8b.parquet": {
+    "bytes": 110099,
+    "sha256": "3cbba065990ef8c99f1b0dfc19d4f86ee5f5c4d1751b8d3cb5f01632bf11548f",
+    "rows": 2072
+  },
+  "webui_a3_internvl3_8b.parquet": {
+    "bytes": 137789,
+    "sha256": "8ddeee3b7bc108adaa4d751c194e2dac45ba5d68182d212eb0c3ed46adbf98e2",
+    "rows": 2373
+  },
+  "webui_a3_qwen3_vl_8b.parquet": {
+    "bytes": 136113,
+    "sha256": "fab38fc5717b72bbafc038b130839ae127453b204efa52b241fcecb9208d7d70",
+    "rows": 2373
+  }
+}

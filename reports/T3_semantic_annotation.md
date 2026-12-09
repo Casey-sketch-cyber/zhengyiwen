@@ -140,3 +140,59 @@
   - 视觉核验：`reports/figures/T3_benchmark_diagnostics.png` 及 Rico/WebUI 坐标系修正前后抽样图均已视觉检查无误。
 - **按讨论机制暂缓（未完成）**：
   - UEyes 全量 103,959 元素的双 VLM 语义标注（`data/interim/ueyes_semantic_roles.parquet`）待 [docs/reviews/discussion-t3-semantic-taxonomy.md](../docs/reviews/discussion-t3-semantic-taxonomy.md) 与 Claude 达成一致后立即在专用 L4 GPU 上分片运行。
+
+---
+
+## 6. A3 三类冻结版全新 Rico 留出集验收与诊断（2026-12-08）
+
+### 6.1 冻结协议与零重叠留出集构建
+
+按 [docs/reviews/discussion-t3-semantic-taxonomy.md](../docs/reviews/discussion-t3-semantic-taxonomy.md) 双方一致达成的 A3 方案与严格留出验收规则执行：
+
+1. **先冻结后评测**：在分支 `gemini/T3-a3-holdout-gate` 首个提交 **`8b34632e994aee73abfdc374e7513cb36bc37bf7`** 冻结 A3 三类直接提示词（`configs/t3_semantic_roles.yaml` `version: "2.0-A3-frozen"`，`src/annotation/vlm_annotator.py::build_role_prompt_texts_a3`）、双模型精确版本（`Qwen/Qwen3-VL-8B-Instruct` `rev=0c351dd0...`、`OpenGVLab/InternVL3-8B-hf` `rev=259a3b64...`）与双图预处理参数，评测全程未作任何改动。
+2. **全新零重叠 Rico 留出集（`val` 分片）**：脚本 [scripts/prepare_t3_holdout_and_crello.py](../scripts/prepare_t3_holdout_and_crello.py) 从 `bevaya/RICO-WidgetCaptioning` 独立 `val` 分片（`val-00000` + `val-00001`）提取全部 **1,292 个唯一 `screenId`**（19,260 个可见叶节点，剔除 408 个 `L* std < 3.0` 不可见框），硬断言确认与历史 `test` 分片（1,265 屏）**零重叠（交集 = 0）**。并行计算全部 1,292 屏的原版 Rosenholtz FC 拥挤度并划分三分位后，按 `role_a3 × clutter_tertile` 固定种子（`42`）分层抽取 **2,100 个均衡元素**（`700 text / 700 interactive_control / 700 visual_media`，覆盖 927 屏），记录精确逆概率抽样权重（见 [T3_a3_sampling_weights.csv](T3_a3_sampling_weights.csv)）。
+3. **Crello 平面海报补充集（`cdla-permissive-2.0`）**：从 `cyberagent/crello` `test-00000-of-00004.parquet`（493 张海报，已核实许可证 `cdla-permissive-2.0` 允许二次研究使用）提取 490 张有效海报、3,544 个可见前景元素（`TextElement -> text`；`ImageElement / SvgElement / SvgMaskElement -> visual_media`；剔除 `ColoredBackground`、透明度 `< 0.5`、旋转角 `> 5°` 及面积占比 `>= 0.45` 的背景层），分层抽样 **600 个元素**（`300 text + 300 visual_media`，覆盖 330 张海报）用于检验静态平面海报场景下 `text` 与 `visual_media` 的分辨力以及 `interactive_control` 误报率。
+4. **计算与产物校验**：在专用 Colab L4 运行时 `runtimes/zhengyiwen-p2-l4` 上分片完成全部 9 组推理（总计 12,146 元素推理，总耗时 85.9 分钟，解析错误率 `0.00%`），结果持久化至 `data/interim/t3_a3_preds/`，SHA-256 清单见 [outputs/manifest/t3_a3_holdout_checksums.json](../outputs/manifest/t3_a3_holdout_checksums.json) 与 [outputs/manifest/t3_a3_holdout_bench_checksums.json](../outputs/manifest/t3_a3_holdout_bench_checksums.json)。
+
+### 6.2 全套定量指标汇总（关口判定：主模型未通过）
+
+完整结构化指标见 [outputs/t3/t3_a3_holdout_eval_summary.json](../outputs/t3/t3_a3_holdout_eval_summary.json)、[T3_a3_holdout_overall.csv](T3_a3_holdout_overall.csv) 与 [T3_a3_holdout_per_class.csv](T3_a3_holdout_per_class.csv)：
+
+| 基准集 | 模型（冻结提交 `8b34632`） | 图像 / 元素 | 未加权 Acc | **未加权 $\kappa$** | 未加权 Macro-F1 | 加权 Acc | **加权 $\kappa$** | `text` Unw F1 | `interactive` Unw F1 | `visual_media` Unw F1 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **全新 Rico 留出集（主验收关口）** | **`Qwen3-VL-8B`（主）** | 927 / 2,100 | 64.90% | **0.4736** | 0.6469 | 60.72% | **0.4416** | 0.7279 | 0.6391 | 0.5737 |
+| **全新 Rico 留出集（次模型）** | **`InternVL3-8B`（次）** | 927 / 2,100 | 79.67% | **0.6950** | 0.7971 | 80.83% | **0.7058** | 0.8076 | 0.7405 | 0.8432 |
+| Rico 开发集（直接 3 类对照，非验收） | `Qwen3-VL-8B` | 942 / 2,072 | 65.54% | **0.4511** | 0.6514 | 61.42% | **0.4484** | 0.7010 | 0.6845 | 0.5688 |
+| WebUI 3 类（次要基准） | `Qwen3-VL-8B` | 784 / 2,373 | 71.34% | 0.5715 | 0.7125 | 53.88% | 0.1819 | 0.6427 | 0.7090 | 0.7857 |
+| WebUI 3 类（次要基准） | `InternVL3-8B` | 784 / 2,373 | 80.15% | **0.7021** | 0.8009 | 85.04% | 0.4823 | 0.8165 | 0.7834 | 0.8027 |
+| Crello 静态海报（补充，无控件） | `Qwen3-VL-8B` | 330 / 600 | 68.33% | 0.4501（条件二类 0.615） | 0.7369 | 69.12% | 0.4549 | 0.7556 | FP **15.17%** | 0.7182 |
+| Crello 静态海报（补充，无控件） | `InternVL3-8B` | 330 / 600 | 75.67% | 0.5237（条件二类 0.547） | 0.7534 | 77.20% | 0.5385 | 0.8072 | FP **2.17%** | 0.6996 |
+
+- **关口核验结果**：主模型 `Qwen3-VL-8B-Instruct` 未达到预注册门槛（未加权 $\kappa = 0.4736 < 0.70$，加权 $\kappa = 0.4416 < 0.70$，三类未加权 F1 均低于 `0.75`），**关口判定为不通过**，已立即停下进入第 3 轮讨论，未在留出集上做任何提示词修改，也未运行 UEyes 全量标注。
+- **重复推理稳定性（400 个留出集分层元素）**：
+  - 逆序输入 + `batch_size = 4` 确定性复测：与基线完全一致率 **`96.75%`**（$\kappa = 0.9407$，平均置信度绝对差 `0.0208`）；
+  - 分辨率微扰（`720 / 320 / 104` vs `768 / 336 / 112`）：一致率 **`93.75%`**（$\kappa = 0.8839$，平均置信度绝对差 `0.0426`）。
+- **双模型跨架构一致率**：因 `Qwen3-VL-8B` 发生显著的 `interactive_control` 过度预测，两模型在全新 Rico 留出集上的一致率降至 `69.57%`（未加权 $\kappa = 0.5425$；加权 `67.62%`, $\kappa = 0.5287$），在 Crello 上为 `81.83%`（$\kappa = 0.6561$）。
+
+### 6.3 跨拥挤三分位稳定性（原版 Rosenholtz FC）
+
+明细见 [T3_a3_holdout_clutter_tertiles.csv](T3_a3_holdout_clutter_tertiles.csv)：
+
+| 基准 | 模型 | Low FC 三分位（Unw / W $\kappa$） | Medium FC 三分位（Unw / W $\kappa$） | High FC 三分位（Unw / W $\kappa$） | 高减低 $\Delta\kappa$（Unw / W） |
+| --- | --- | --- | --- | --- | --- |
+| **全新 Rico 留出集** | `Qwen3-VL-8B` | 0.4487 / 0.4061 | 0.4908 / 0.4597 | 0.4647 / 0.4401 | `+0.0160 / +0.0341` |
+| **全新 Rico 留出集** | **`InternVL3-8B`** | **0.6771 / 0.6694** | **0.7016 / 0.7209** | **0.6938 / 0.7100** | **`+0.0167 / +0.0406`** |
+| WebUI 3 类 | `InternVL3-8B` | 0.7417 / 0.5431 | 0.6699 / 0.4630 | 0.6976 / 0.4490 | `-0.0441 / -0.0941` |
+
+两模型在全新 Rico 留出集上均无高拥挤系统性性能滑坡（高拥挤三分位反略高于低拥挤三分位）。
+
+### 6.4 根因解剖与诊断图
+
+![T3 A3 三类冻结版留出验收四联诊断图](figures/T3_a3_holdout_diagnostics.png)
+
+1. **排除了留出集过拟合**：`Qwen3-VL-8B` 冻结直接 3 类提示词在全新留出集（未加权 $\kappa = 0.4736$，加权 `0.4416`）与原 Rico 开发集（未加权 $\kappa = 0.4511$，加权 `0.4484`）表现完全一致（$\Delta\kappa = +0.0225 / -0.0069$），说明并非从开发集到留出集的泛化衰减。
+2. **定位到直接 3 类提示词在 `Qwen3-VL-8B` 上的“交互控件引力陷阱”**：
+   - 混淆矩阵显示 `Qwen3-VL-8B` 将 `60.1%`（1,262/2,100）的留出元素以中位置信度 `0.99999` 判为 `interactive_control`，其中 `Icon` 类的 **67.3%（255/379）**、`Image` 类的 **42.0%（134/319）** 与 `Text` 类的 **34.9%（244/700）** 被吸进 `interactive_control`；在无交互控件的 Crello 静态海报上也出现 **15.17%（91/600）** 的 `interactive_control` 误报。
+   - 当推理提示词去掉显式视觉形式选项 `F. icon` 和 `G. image_media` 后，具备强 GUI 点击先验的 `Qwen3-VL-8B` 按功能可点击性压倒了边界规则说明；而独立视觉编码器架构的 `InternVL3-8B` 未受此陷阱影响（Rico 留出加权 $\kappa = 0.7058$、未加权 `0.6950`；WebUI 未加权 `0.7021`；Crello 误报仅 `2.17%`，`TextElement` 召回 `97.0%`，`ImageElement+SvgMaskElement` 召回 `86.4%`）。
+3. **方法局限性披露**：通用开源 VLM（`Qwen3-VL-8B-Instruct` 与 `OpenGVLab/InternVL3-8B-hf`）的预训练语料未公开逐图清单，**无法完全排除其预训练阶段曾见过部分公开 Rico 截图的可能性**；独立划分 `val`/`train` 留出集可严格避免本项目提示词调优带来的过拟合，但不能等价于绝对未见预训练域外数据，因此在方法与局限章节中必须如实披露，并配合 WebUI 与 Crello 跨领域基准共同呈现。
+4. **下一步**：已在 [docs/reviews/discussion-t3-semantic-taxonomy.md](../docs/reviews/discussion-t3-semantic-taxonomy.md) 发起第 3 轮讨论，建议优先评估 **方案 B1**（沿用 PR #17 在 `main` 已冻结的 7 类细粒度视觉形式提示词 `8ec9f60` 保持 `icon`/`image_media` 锚点，经确定性 7→3 折叠输出 A3 三类，并在与 `test`/`val` 双零重叠的全新 Rico `train` 留出集上做一次性验收），停下等待 Claude 审查并定案。

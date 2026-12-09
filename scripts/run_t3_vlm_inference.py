@@ -31,14 +31,18 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.annotation.vlm_annotator import (  # noqa: E402
+    ROLE_3_LETTER_MAP,
     ROLE_LETTER_MAP,
     build_dual_images,
     build_role_prompt_texts,
+    build_role_prompt_texts_a3,
     parse_role_output,
+    parse_role_output_a3,
 )
 from src.utils.repro import set_global_seed  # noqa: E402
 
 LETTERS_7: tuple[str, ...] = ("A", "B", "C", "D", "E", "F", "G")
+LETTERS_3: tuple[str, ...] = ("A", "B", "C")
 
 
 def sha256_file(path: Path) -> str:
@@ -78,6 +82,7 @@ def _prepare_single_item(
     crop_max_side: int,
     crop_min_side: int,
     output_format: str,
+    taxonomy: str = "a3_3class",
 ) -> tuple[Image.Image, Image.Image, str, str]:
     img_path = _resolve_image_path(row, image_dir, image_col, image_ext)
     img = _load_rgb_cached(str(img_path))
@@ -89,7 +94,8 @@ def _prepare_single_item(
         crop_max_side=crop_max_side,
         crop_min_side=crop_min_side,
     )
-    sys_p, usr_p = build_role_prompt_texts(
+    prompt_fn = build_role_prompt_texts_a3 if taxonomy == "a3_3class" else build_role_prompt_texts
+    sys_p, usr_p = prompt_fn(
         box=box,
         img_w=int(row["img_w"]),
         img_h=int(row["img_h"]),
@@ -133,10 +139,10 @@ def _load_vlm(
     return model, processor
 
 
-def _resolve_letter_token_ids(tokenizer: Any) -> list[int]:
-    """解析选项字母 A–G 对应的单 token ID。"""
+def _resolve_letter_token_ids(tokenizer: Any, letters: tuple[str, ...] = LETTERS_7) -> list[int]:
+    """解析选项字母对应的单 token ID。"""
     ids: list[int] = []
-    for ch in LETTERS_7:
+    for ch in letters:
         toks = tokenizer.encode(ch, add_special_tokens=False)
         if not toks:
             raise RuntimeError(f"无法编码选项字母 {ch}")
@@ -191,6 +197,7 @@ def run_inference_on_dataframe(
     output_parquet: Path,
     checkpoint_dir: Path,
     mode: str = "logit",
+    taxonomy: str = "a3_3class",
     batch_size: int = 24,
     chunk_size: int = 1000,
     max_new_tokens: int = 20,
@@ -199,10 +206,13 @@ def run_inference_on_dataframe(
     crop_min_side: int = 96,
     prep_workers: int = 6,
 ) -> dict[str, Any]:
-    """按分片执行双图 VLM 推理并支持断点续跑。"""
+    """按分片执行双图 VLM 推理并支持断点续跑（支持 `a3_3class` 冻结三类与旧版 `roles_7`）。"""
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     output_parquet.parent.mkdir(parents=True, exist_ok=True)
     output_format = "letter" if mode == "logit" else "json"
+    letters_use = LETTERS_3 if taxonomy == "a3_3class" else LETTERS_7
+    letter_map_use = ROLE_3_LETTER_MAP if taxonomy == "a3_3class" else ROLE_LETTER_MAP
+    parse_fn = parse_role_output_a3 if taxonomy == "a3_3class" else parse_role_output
 
     work = df.copy().reset_index(drop=True)
     work["_orig_row_idx"] = np.arange(len(work), dtype=np.int64)
@@ -219,14 +229,20 @@ def run_inference_on_dataframe(
     t0_all = time.perf_counter()
     if pending_chunks:
         print(
-            f"[VLM] Loading {model_id} (mode={mode}, pending={len(pending_chunks)}/{n_chunks}, "
+            f"[VLM] Loading {model_id} (tax={taxonomy}, mode={mode}, pending={len(pending_chunks)}/{n_chunks}, "
             f"rows={n_total}, bs={batch_size}, full={full_max_side}, crop={crop_max_side})...",
             flush=True,
         )
         torch.cuda.reset_peak_memory_stats()
         model, processor = _load_vlm(model_id, revision=revision)
-        letter_ids = _resolve_letter_token_ids(processor.tokenizer) if mode == "logit" else []
-        letter_ids_t = torch.tensor(letter_ids, dtype=torch.long, device="cuda") if letter_ids else None
+        letter_ids = (
+            _resolve_letter_token_ids(processor.tokenizer, letters=letters_use)
+            if mode == "logit"
+            else []
+        )
+        letter_ids_t = (
+            torch.tensor(letter_ids, dtype=torch.long, device="cuda") if letter_ids else None
+        )
         t_load = time.perf_counter() - t0_all
         print(
             f"[VLM] Loaded {model_id} in {t_load:.1f}s | VRAM alloc="
@@ -263,6 +279,7 @@ def run_inference_on_dataframe(
                             crop_max_side=crop_max_side,
                             crop_min_side=crop_min_side,
                             output_format=output_format,
+                            taxonomy=taxonomy,
                         ),
                         b_recs,
                     )
@@ -315,8 +332,8 @@ def run_inference_on_dataframe(
                             probs = torch.softmax(sub_logits, dim=-1).cpu().numpy()
                             best_idx = np.argmax(probs, axis=-1)
                             for row_i, bi in enumerate(best_idx):
-                                let = LETTERS_7[int(bi)]
-                                parsed_roles.append(ROLE_LETTER_MAP[let])
+                                let = letters_use[int(bi)]
+                                parsed_roles.append(letter_map_use[let])
                                 raw_outputs.append(let)
                                 pred_probs.append(float(probs[row_i, int(bi)]))
                         else:
@@ -325,7 +342,7 @@ def run_inference_on_dataframe(
                             decoded = processor.batch_decode(gen_only, skip_special_tokens=True)
                             for txt in decoded:
                                 txt_clean = str(txt).strip()
-                                role = parse_role_output(txt_clean)
+                                role = parse_fn(txt_clean)
                                 raw_outputs.append(txt_clean)
                                 parsed_roles.append(role if role is not None else "parse_error")
                                 pred_probs.append(float("nan"))
@@ -402,6 +419,7 @@ def main() -> None:
     parser.add_argument("--model-id", type=str, required=True)
     parser.add_argument("--revision", type=str, default=None)
     parser.add_argument("--mode", choices=("logit", "generate"), default="logit")
+    parser.add_argument("--taxonomy", choices=("a3_3class", "roles_7"), default="a3_3class")
     parser.add_argument("--output-parquet", type=Path, required=True)
     parser.add_argument("--checkpoint-dir", type=Path, required=True)
     parser.add_argument("--batch-size", type=int, default=24)
@@ -430,6 +448,7 @@ def main() -> None:
         output_parquet=args.output_parquet,
         checkpoint_dir=args.checkpoint_dir,
         mode=args.mode,
+        taxonomy=args.taxonomy,
         batch_size=args.batch_size,
         chunk_size=args.chunk_size,
         max_new_tokens=args.max_new_tokens,
