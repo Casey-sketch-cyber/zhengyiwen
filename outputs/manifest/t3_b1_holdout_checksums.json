@@ -1,0 +1,32 @@
+{
+  "b1_det_internvl3_8b.parquet": {
+    "bytes": 200328,
+    "sha256": "7e6693eb6babd02d44c271621406a5bece55d48b9a7c00219c26d8bb11f643e1",
+    "rows": 2100
+  },
+  "b1_det_qwen3_vl_8b.parquet": {
+    "bytes": 196962,
+    "sha256": "0e06d74d93aff54b60ee61582de13e84b67aa1fe09325a760e6e43e8f0a4fce0",
+    "rows": 2100
+  },
+  "b1_gt_internvl3_8b.parquet": {
+    "bytes": 122745,
+    "sha256": "5f66bd0f1b6e7802c868d1a6e45512764d6671cd78ad5873562bb58291ea8268",
+    "rows": 2100
+  },
+  "b1_gt_qwen3_vl_8b.parquet": {
+    "bytes": 119557,
+    "sha256": "49aa75adfc3b6b9ea00a978225cdb868d0998bba9258df9ea93437ed88297a8e",
+    "rows": 2100
+  },
+  "b1_repeat_det_rev_400.parquet": {
+    "bytes": 43323,
+    "sha256": "8b6da97e5bc748e527015ddb3132e0b1b908009f137bf0fecdcbaef96dbada03",
+    "rows": 400
+  },
+  "b1_repeat_jitter_400.parquet": {
+    "bytes": 43406,
+    "sha256": "95ae79157145b4e69d11d4a56a34eb93cdb5536f7028a25ff95f54d2f6d1c488",
+    "rows": 400
+  }
+}

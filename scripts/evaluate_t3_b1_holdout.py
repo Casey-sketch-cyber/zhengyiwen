@@ -283,13 +283,17 @@ def _plot_diagnostics(
         yv = [sub.loc[t, y_col] for t in t_order]
         ax.plot(x, yv, fmt, color=col, lw=2.1, ms=6.5, label=lbl)
         if lbl in ("Qwen3-VL GT (W)", "Qwen3-VL DetBox (W)"):
-            dy_off = 8 if "GT" in lbl else -14
             for xi, v in zip(x, yv, strict=True):
+                if "GT" in lbl:
+                    off = (0, 8)
+                else:
+                    # 避开上方蓝色曲线与下方橘色曲线，确保 0 叠字
+                    off = (0, -15) if xi == 0 else ((24, -4) if xi == 1 else (0, -14))
                 ax.annotate(
                     f"{v:.3f}",
                     (xi, v),
                     textcoords="offset points",
-                    xytext=(0, dy_off),
+                    xytext=off,
                     ha="center",
                     fontsize=8.2,
                     color=col,

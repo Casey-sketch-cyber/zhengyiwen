@@ -2,7 +2,7 @@
 
 - **日期**：2026-12-08
 - **执行者**：Gemini（在本项目专用 Colab NVIDIA L4 GPU 运行时 `runtimes/zhengyiwen-p2-l4`［23.7 GB VRAM / 12 核 / 56.9 GB RAM］独立会话 `zhengyiwen-gpu` 执行全量 4,445 元素双 VLM 评测与 400 元素重复稳定性检验；本地完成 OCR 字号估计、单元测试、SHA-256 校验与四联图绘制）
-- **当前关口状态**：**已触发逻辑级讨论机制（暂停 UEyes 全量 103,959 元素 VLM 标注）**——原 7 类体系在扩大全量 Rico 主基准上达 `κ = 0.634`（未加权）/ `0.639`（加权），低于 `0.70` 关口；合并存在基准歧义的 `icon + image_media → visual_media` 后即达 `κ = 0.702 / 0.709`。详细分析与重构选项已提交至 [docs/reviews/discussion-t3-semantic-taxonomy.md](../docs/reviews/discussion-t3-semantic-taxonomy.md)，待与 Claude 达成一致后再执行 UEyes 全量双模型标注。
+- **当前关口状态**：**T3 B1 一次性留出验收已完成（停下等 Claude 审查定案）**——沿用 `main` 冻结 7 类提示词（`8ec9f60`）+ 确定性 7→3 折叠在第三个全新双零重叠 Rico `train` 留出集（1,300 屏 / 2,100 真值框）上，主模型 `Qwen3-VL-8B` 达未加权 $\kappa = 0.7107$（$\ge 0.70$ ✅）、加权 $\kappa = 0.7181$（$\ge 0.70$ ✅）、`text` F1 $= 0.7969$（$\ge 0.75$ ✅）、`visual_media` F1 $= 0.8825$（$\ge 0.75$ ✅），但 **`interactive_control` 未加权 F1 $= 0.7458 < 0.75$（差 `0.0042` ❌）**；主管线 A 检测框口径加权 $\kappa = 0.6880$（较真值框降幅 `0.0301 < 0.10`，未触发额外讨论）。严格按 [docs/reviews/discussion-t3-semantic-taxonomy.md](../docs/reviews/discussion-t3-semantic-taxonomy.md) 第 3–4 轮预注册硬门槛判定 **`passed = false`**，按规则 4 停止一切 VLM 尝试、触发确定性检测器元素类型退路（`text / non_text / face`），未运行 UEyes 全量标注，提交 PR 等待 Claude 审查定案。
 - **核心代码与配置**：
   - 配置文件：[configs/t3_semantic_roles.yaml](../configs/t3_semantic_roles.yaml)
   - 基准映射与加权评测：[src/annotation/benchmark_prep.py](../src/annotation/benchmark_prep.py)
@@ -196,3 +196,70 @@
    - 当推理提示词去掉显式视觉形式选项 `F. icon` 和 `G. image_media` 后，具备强 GUI 点击先验的 `Qwen3-VL-8B` 按功能可点击性压倒了边界规则说明；而独立视觉编码器架构的 `InternVL3-8B` 未受此陷阱影响（Rico 留出加权 $\kappa = 0.7058$、未加权 `0.6950`；WebUI 未加权 `0.7021`；Crello 误报仅 `2.17%`，`TextElement` 召回 `97.0%`，`ImageElement+SvgMaskElement` 召回 `86.4%`）。
 3. **方法局限性披露**：通用开源 VLM（`Qwen3-VL-8B-Instruct` 与 `OpenGVLab/InternVL3-8B-hf`）的预训练语料未公开逐图清单，**无法完全排除其预训练阶段曾见过部分公开 Rico 截图的可能性**；独立划分 `val`/`train` 留出集可严格避免本项目提示词调优带来的过拟合，但不能等价于绝对未见预训练域外数据，因此在方法与局限章节中必须如实披露，并配合 WebUI 与 Crello 跨领域基准共同呈现。
 4. **下一步**：已在 [docs/reviews/discussion-t3-semantic-taxonomy.md](../docs/reviews/discussion-t3-semantic-taxonomy.md) 发起第 3 轮讨论，建议优先评估 **方案 B1**（沿用 PR #17 在 `main` 已冻结的 7 类细粒度视觉形式提示词 `8ec9f60` 保持 `icon`/`image_media` 锚点，经确定性 7→3 折叠输出 A3 三类，并在与 `test`/`val` 双零重叠的全新 Rico `train` 留出集上做一次性验收），停下等待 Claude 审查并定案。
+
+---
+
+## 7. B1 冻结 7→3 折叠在第三个全新 Rico `train` 留出集（真值框 + 检测框）的一次性验收（2026-12-14）
+
+### 7.1 冻结协议、零重叠核验与检测框口径构建
+
+严格执行 [docs/reviews/discussion-t3-semantic-taxonomy.md](../docs/reviews/discussion-t3-semantic-taxonomy.md) 第 3–4 轮双方达成一致的 5 条规则，全程零提示词改动、零留出集调优：
+
+1. **双冻结校验**：
+   - 7 类视觉形式推理提示词与双图预处理函数严格沿用 `main` 提交 **`8ec9f60`**（程序硬断言 `src/annotation/vlm_annotator.py::build_role_prompt_texts` 与 `build_dual_images` 与 `8ec9f60` 逐字节一致）；
+   - B1 抽样规则、模型版本、检测框口径与失败退路在触碰任何 `train` 留出数据前已冻结于提交 **`7a94c8ffbea67ff4e998f9d26b1a719f2782aaa4`**（[configs/t3_semantic_roles.yaml](../configs/t3_semantic_roles.yaml) `version: "2.1-B1-frozen"`）与 **`6bf7394ef43a66881e19e112ba6008028d05cf4d`**（[scripts/prepare_t3_b1_train_holdout.py](../scripts/prepare_t3_b1_train_holdout.py)）。
+2. **双零重叠 Rico `train` 留出集（真值框口径）**：
+   - 合并 `bevaya/RICO-WidgetCaptioning` 全部历史 `test`（1,265 屏）与 `val`（1,292 屏）形成 **2,557 屏强制排除集**，扫描 `train-00000..00002` 中 2,060 个候选未见屏，按固定种子 `42` 抽取 **1,300 个有效未见屏幕**（`dropped_screens = 0`；硬断言与 `test` 和 `val` 交集均为 `0`），提取 **20,437 个可见叶节点**（剔除 363 个 `L* std < 3.0` 不可见框：`text 8,581`、`visual_media 7,926`、`interactive_control 3,930`）。
+   - 计算全部 1,300 屏原版 Rosenholtz FC（`960×600`）并划分三分位后，按 `role_a3 × clutter_tertile` 固定种子 `42` 分层均衡抽取 **2,100 个真值框元素**（每类 700，覆盖 962 屏），精确逆概率权重见 [T3_b1_sampling_weights.csv](T3_b1_sampling_weights.csv)。
+3. **主管线 A 检测框口径（规则 3 新增）**：
+   - 在上述同一批 1,300 屏上运行与 UEyes 全量分割参数完全一致的 T1c 主管线 A（`RapidOCR + OmniParser v2 + YuNet`），共检出 `51,695` 个预测框，按贪心一对一 `IoU >= 0.50` 匹配真值成功 **`10,768 / 20,437`**（框级 `Recall = 52.69%`, `Precision = 20.83%`, `F1 = 29.86%`；按真值类为 `text 4,941`、`visual_media 3,366`、`interactive_control 2,461`；按检测器类型为 `non_text 5,666`、`text 5,089`、`face 13`）。
+   - 从 10,768 个匹配检测框中按 `role_a3 × clutter_tertile` 固定种子 `142` 分层均衡抽取 **2,100 个检测框**（每类 700，覆盖 931 屏），输入 VLM 的几何坐标严格为**主管线 A 预测框坐标**。
+4. **执行环境与校验和**：
+   - 第 1 阶段留出集与主管线 A 检测在 Colab `T4`（`906.6 s`）完成并经 SHA-256 持久化（[outputs/manifest/t3_b1_bench_checksums.json](../outputs/manifest/t3_b1_bench_checksums.json)）；
+   - 第 2 阶段全部 6 组冻结 `bf16 + sdpa` 双 VLM 推理（共 9,200 元素推理，离线加载精确 HF 冻结权重 `Qwen/Qwen3-VL-8B-Instruct@0c351dd0...` 与 `OpenGVLab/InternVL3-8B-hf@259a3b64...`）因 Colab 高阶 GPU 配额受限，按用户指示在 AutoDL `RTX 3090 24 GB` 数据盘隔离环境中完成（总耗时 `2,561.5 s` / `42.7 min`，解析错误率 **`0.00%`**），全部 6 份预测表均通过 SHA-256 校验持久化至本地 `data/interim/t3_b1_preds/`（清单见 [outputs/manifest/t3_b1_holdout_checksums.json](../outputs/manifest/t3_b1_holdout_checksums.json)）。
+
+### 7.2 主模型门控核验与真值框 vs 检测框对比
+
+完整结构化指标见 [outputs/t3/t3_b1_holdout_eval_summary.json](../outputs/t3/t3_b1_holdout_eval_summary.json)、[T3_b1_holdout_overall.csv](T3_b1_holdout_overall.csv) 与 [T3_b1_holdout_per_class.csv](T3_b1_holdout_per_class.csv)：
+
+| 评测口径（冻结 7 类提示 `8ec9f60` → 确定性 7→3 折叠） | 模型 | 图像 / 元素 | 未加权 Acc | **未加权 $\kappa$** | 加权 Acc | **加权 $\kappa$** | `text` Unw F1 | `interactive` Unw F1 | `visual_media` Unw F1 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Rico `train` 真值框（主模型验收关口）** | **`Qwen3-VL-8B`（主）** | 962 / 2,100 | 80.71% | **0.7107 ✅** | 81.67% | **0.7181 ✅** | **0.7969 ✅** | **0.7458 ❌** | **0.8825 ✅** |
+| Rico `train` 真值框（次模型，不设门槛） | `InternVL3-8B`（次） | 962 / 2,100 | 76.00% | 0.6400 | 78.88% | 0.6716 | 0.7836 | 0.6627 | 0.8313 |
+| **Rico `train` 主管线 A 检测框（规则 3 检查）** | **`Qwen3-VL-8B`（主）** | 931 / 2,100 | 79.29% | **0.6893** | 79.64% | **0.6880** | 0.8186 | 0.7382 | 0.8288 |
+| Rico `train` 主管线 A 检测框（次模型） | `InternVL3-8B`（次） | 931 / 2,100 | 77.05% | 0.6557 | 79.48% | 0.6787 | 0.8083 | 0.6944 | 0.8082 |
+
+- **关口硬门槛核验（严格按规则 1 执行，判定：`passed = false`）**：
+  - 冻结 7 类视觉形式锚点彻底消除了 `val` 直接 3 类提示词的“交互控件引力陷阱”：主模型 `Qwen3-VL-8B` 在全新 `train` 真值框上的预测分布高度均衡（`text 723 / interactive_control 724 / visual_media 653`），未加权 $\kappa = 0.7107$ 与加权 $\kappa = 0.7181$ 均稳健跨过 `0.70` 门槛（较直接 3 类暴涨 `+0.237 / +0.276`），`text`（`0.7969`，加权 `0.8405`）与 `visual_media`（`0.8825`，加权 `0.8933`）大幅超过 `0.75`；
+  - 但 **`interactive_control` 未加权 F1 $= 0.7458$**（Precision `0.7334`, Recall `0.7586`；加权 F1 `0.6479`），低于 `0.7500` 硬门槛 **`0.0042`**（相当于 700 个样本中差约 3 个样本）。根因仍与 PR #17 一致：静态截图上无边框纯文字 `Text Button` 与普通 `Text` 的双向混淆（133/700 真实交互控件被判为 `text`，113/700 真实文本被判为 `interactive_control`）；
+  - **严格遵守预注册纪律（不事后松口、不修改门槛、不重跑）**：`gate_checks.passed = false`，按第 3 轮规则 4 **停止一切 VLM 尝试**，触发确定性退路（`role` 改用检测器元素类型 `text / non_text / face`），待 Claude 审阅本 PR 后正式定案。
+- **规则 3 检测框口径检查（未触发额外讨论）**：
+  - 主模型 `Qwen3-VL-8B` 在主管线 A 检测框上的加权 $\kappa$ 为 `0.6880`，较真值框（`0.7181`）仅下降 **`-0.0301`**（未加权 `-0.0214`），远低于 `0.10` 触发讨论阈值；次模型 `InternVL3-8B` 在检测框上反略升 `+0.0071`（加权）/ `+0.0157`（未加权）。
+  - 按 `match_iou` 区间细分，主模型检测框加权 $\kappa$ 随框对齐精度单调微升：`0.50–0.70`（n=575）`0.6521` → `0.70–0.85`（n=821）`0.6752` → `>=0.85`（n=704）`0.7039`。按 `det_element_type` 细分：`face`（n=3）`100%` 归入 `visual_media`、`non_text`（n=1,299）准确率 `80.45%`、`text`（n=798）准确率 `77.32%`（其中 100/798 为 RapidOCR 检出的纯文字按钮）。
+
+### 7.3 拥挤三分位稳定性、双模型一致率与重复推理稳定性
+
+明细见 [T3_b1_holdout_clutter_tertiles.csv](T3_b1_holdout_clutter_tertiles.csv)：
+
+| 口径 | 模型 | Low FC（Unw / W $\kappa$） | Medium FC（Unw / W $\kappa$） | High FC（Unw / W $\kappa$） | 高减低 $\Delta\kappa$（Unw / W） |
+| --- | --- | --- | --- | --- | --- |
+| **真值框** | **`Qwen3-VL-8B`** | 0.7141 / 0.7091 | 0.6933 / 0.7031 | **0.7189 / 0.7323** | **`+0.0048 / +0.0231`** |
+| 真值框 | `InternVL3-8B` | 0.6390 / 0.6691 | 0.6272 / 0.6666 | 0.6475 / 0.6746 | `+0.0085 / +0.0056` |
+| **检测框** | **`Qwen3-VL-8B`** | 0.6701 / 0.6659 | 0.6841 / 0.6806 | **0.7009 / 0.7039** | **`+0.0307 / +0.0379`** |
+| 检测框 | `InternVL3-8B` | 0.6262 / 0.6466 | 0.6423 / 0.6678 | 0.6795 / 0.7030 | `+0.0534 / +0.0563` |
+
+- **高拥挤组零滑坡**：真值框与检测框双口径、双模型在高拥挤三分位均略高于低拥挤三分位。
+- **双模型跨架构一致率**：真值框口径未加权一致率 **`81.62%`（$\kappa = 0.7237$）**、加权 **`81.81%`（$\kappa = 0.7213$）**；检测框口径更高，未加权 **`84.10%`（$\kappa = 0.7603$）**、加权 **`84.89%`（$\kappa = 0.7663$）**。
+- **重复推理稳定性（n = 400 真值框分层元素）**：
+  - 逆序 + `bs = 4` 复跑：7→3 折叠一致率 **`99.25%`（$\kappa = 0.9887$**，置信度均差 `0.0081`；原始 7 类 `99.00%`, $\kappa = 0.9874$）；
+  - 分辨率微扰（`720 / 320 / 104` vs `768 / 336 / 112`）：7→3 折叠一致率 **`93.25%`（$\kappa = 0.8987$**，置信度均差 `0.0411`；原始 7 类 `91.00%`, $\kappa = 0.8865$）。
+
+![T3 B1 冻结 7→3 折叠留出验收四联诊断图](figures/T3_b1_holdout_diagnostics.png)
+
+### 7.4 全部三次语义标注验收时间顺序总览（按规则 5 完整入档并进补充材料）
+
+| 次序 | 日期 / PR | 冻结提交哈希 | 评测集与样本量 | 提示词与折叠方案 | 主模型（`Qwen3-VL-8B`）未加权 / 加权 $\kappa$ | 主模型关键类未加权 F1 | 关口判定 |
+| :---: | --- | --- | --- | --- | --- | --- | --- |
+| **1** | 2026-12-08 / PR #17 | `8ec9f60` | Rico 开发集 `test`（1,234 屏 / 2,072 真值框） | 7 类提示词，原 Rico 6 类评测 | `0.6337 / 0.6391` | `image_media 0.579`、`button_cta 0.628`、`nav 0.576` | **未通过**（发起第 1 轮讨论） |
+| **2** | 2026-12-08 / PR #19 | `8b34632` | 全新 Rico `val` 留出集（1,292 屏 / 2,100 真值框，与 `test` 零重叠） | A3 直接 3 类提示词（无 `icon`/`image` 锚点） | `0.4736 / 0.4416` | `text 0.728` / `interactive 0.639` / `visual_media 0.574` | **未通过**（引力陷阱，发起第 3 轮讨论） |
+| **3** | 2026-12-14 / 本 PR | 提示 `8ec9f60` / 协议 `7a94c8f` | 全新 Rico `train` 留出集（1,300 屏 / 2,100 真值框 + 2,100 主管线 A 检测框，与 `test`∪`val` 双零重叠） | **B1**：沿用 `8ec9f60` 7 类提示词 + 确定性 7→3 折叠 | 真值框 **`0.7107 / 0.7181`**；检测框 `0.6893 / 0.6880`（$\Delta\kappa_w = -0.0301$） | `text 0.7969` / **`interactive 0.7458`** / `visual_media 0.8825` | **未通过（差 `0.0042`）→ 按规则 4 停止 VLM、触发检测器类型退路，待 Claude 审阅定案** |
