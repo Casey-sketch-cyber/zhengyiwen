@@ -1,0 +1,27 @@
+{
+  "t3_b1_train_gt_full.parquet": {
+    "bytes": 495276,
+    "sha256": "81914a8faffde3904df73c3b6c1468593512c7efc5b3424c3fb2ed0fb71e3d01",
+    "rows": 20437
+  },
+  "t3_b1_train_gt_sample.parquet": {
+    "bytes": 107945,
+    "sha256": "ff543356035f544a37a29f1603ccca035f4c47c2009aa3a4496416c35816cb52",
+    "rows": 2100
+  },
+  "t3_b1_train_clutter.parquet": {
+    "bytes": 76327,
+    "sha256": "f51d2925e9a123b3ce0e98479c53c82b017f1907eefd62f3031657dc410f56e2",
+    "rows": 1300
+  },
+  "t3_b1_train_det_full.parquet": {
+    "bytes": 665151,
+    "sha256": "b3c7edd1238b7f3b43af6ba992bb8505fd330a816e6aa72cb7f1ca115bba4dda",
+    "rows": 10768
+  },
+  "t3_b1_train_det_sample.parquet": {
+    "bytes": 185556,
+    "sha256": "b553de8299a9874fe795f204e6d6e74792ea264b9f02b83287bbaadfe8ed9a1f",
+    "rows": 2100
+  }
+}

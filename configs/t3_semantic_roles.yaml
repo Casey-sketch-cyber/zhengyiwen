@@ -1,7 +1,7 @@
 # T3 语义角色统一分类体系、公开基准映射表与 VLM 标注提示模板配置（方案 §6.2 & §8）
 # 所有模型、提示词与映射规则集中入库，确保零人工参与且完全可复现。
 
-version: "2.0-A3-frozen"
+version: "2.1-B1-frozen"
 seed: 42
 
 # 冻结版 A3 语义角色体系（2026-12-08 达成一致，见 docs/reviews/discussion-t3-semantic-taxonomy.md）
@@ -149,14 +149,29 @@ vlm_candidates:
     crop_margin_ratio: 0.45
 
 prompt_template:
-  version: "a3-v1-frozen"
-  taxonomy: "a3_3class"
+  version: "roles7-v1-frozen-8ec9f60"
+  source_freeze_commit: "8ec9f60"
+  taxonomy: "roles_7"
+  post_hoc_collapse: "a3_3class"
   output_format: "letter"
-  note: "A3 三类冻结提示文本由 src/annotation/vlm_annotator.py::build_role_prompt_texts_a3 确定性生成，冻结后不得在留出集上修改。"
+  note: "B1 推理严格沿用 main 提交 8ec9f60 已冻结的 7 类视觉形式提示词（src/annotation/vlm_annotator.py::build_role_prompt_texts），输出后经 A3_COLLAPSE_MAP 确定性折叠为 3 类，留出验收期间零改动。"
 
 acceptance_thresholds:
-  primary_benchmark: "rico_holdout_unseen"
+  protocol: "B1-train-holdout-one-shot"
+  primary_benchmark: "rico_train_holdout_unseen_gt_boxes"
+  primary_model_only_gate: true
+  primary_model: "Qwen/Qwen3-VL-8B-Instruct"
+  secondary_model: "OpenGVLab/InternVL3-8B-hf"
   min_cohens_kappa_unweighted: 0.70
   min_cohens_kappa_weighted: 0.70
   min_all_class_unweighted_f1: 0.75
   clutter_tertile_check: true
+  detected_box_check:
+    enabled: true
+    pipeline: "pipeline_a_rapidocr_omniparser_yunet"
+    match_iou_threshold: 0.50
+    max_weighted_kappa_drop_before_discussion: 0.10
+  fallback_if_failed:
+    stop_all_vlm_attempts: true
+    role_source: "detector_element_type"
+    levels: ["text", "non_text", "face"]

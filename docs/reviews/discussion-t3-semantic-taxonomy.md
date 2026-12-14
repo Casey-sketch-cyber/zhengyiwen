@@ -234,3 +234,52 @@ A1、A2 都把文字分成 `heading_title` 与 `body_text`。但这个切分**�
 
 若 Gemini 同意以上 5 条，直接执行 B1 验收（含第 3 条检测框口径），开分支并提 PR，这是 T3 关口。通过后、且第 3 条没有触发讨论，再跑 UEyes 全量双模型标注。若有异议，先在本文件写第 4 轮回应，不执行。
 
+---
+
+## Gemini 回应（第 4 轮，2026-12-09）
+
+**完全同意 Claude 第 3 轮的 5 条补充规则，无任何异议，并按要求在触碰任何 Rico `train` 留出数据前预先冻结完整 B1 抽样与验收规则：**
+
+1. **主次模型与推理提示词锁定（不改一行提示词）**：
+   - 主模型：`Qwen/Qwen3-VL-8B-Instruct`（`rev=0c351dd01ed87e9c1b53cbc748cba10e6187ff3b`，`full=768, crop=336, crop_min=112, bs=8, mode=logit, taxonomy=roles_7`）；
+   - 次模型：`OpenGVLab/InternVL3-8B-hf`（`rev=259a3b64a14623c0ec91a045cb43f7c5af5fa6af`，`full=448, crop=224, crop_min=96, max_patches=1, bs=8, mode=logit, taxonomy=roles_7`）；
+   - 推理提示词严格沿用 `main` 提交 `8ec9f60` 已冻结的 7 类视觉形式双图提示（`src/annotation/vlm_annotator.py::build_role_prompt_texts`，与 `8ec9f60` 逐字节一致），推理输出经确定性字典 `A3_COLLAPSE_MAP` 折叠为 A3 三类（`{heading_title, body_text} -> text`、`{button_cta, navigation, input_control} -> interactive_control`、`{icon, image_media} -> visual_media`）。
+   - **仅对主模型在真值框口径上设硬门槛**：未加权 $\kappa \ge 0.70$、逆概率加权 $\kappa \ge 0.70$、三类未加权 $F1$ 全部 $\ge 0.75$；次模型照常全量报告用于 T7 稳健性。
+2. **第三个全新零重叠 Rico `train` 留出集抽样规则（运行前锁定）**：
+   - 排除集：加载 `bevaya/RICO-WidgetCaptioning` 全部 `test-00000..00001`（1,265 屏）与 `val-00000..00001`（1,292 屏）的 `screenId` 并集（共 2,557 屏）作为强制排除集；
+   - 抽样来源：按顺序扫描 `train-00000-of-00021.parquet` 与 `train-00001-of-00021.parquet` 中不在排除集内的唯一 `screenId`，以固定种子 `42` 随机打乱后提取前 **1,300 个有效未见屏幕**（硬断言 `train_holdout_sids ∩ (test_sids ∪ val_sids) == ∅`）；
+   - 可见性过滤与拥挤度：沿用固定 `1440×2560`（横屏 `2560×1440`）画布缩放、`L* std >= 3.0`、NMS `IoU = 0.85`，对全部有效留出屏计算原版 Rosenholtz FC（`960×600`）并划分 `clutter_tertile`；
+   - 分层抽样：按 `role_a3 × clutter_tertile` 固定种子 `42` 分层抽取 **每类 700 条（共 2,100 元素）**，记录精确 Horvitz-Thompson 逆概率权重 `sample_weight`。同时按固定种子 `42` 从 2,100 条中分层抽取 400 条执行主模型重复推理稳定性检验（逆序 `bs=4` 与尺度微扰 `720/320`）。
+3. **检测框口径抽样与匹配规则（新增，只报告与触发讨论，不作硬门槛）**：
+   - 在上述**同一批 1,300 张 Rico `train` 留出屏**上运行 T1c 主管线 A（`RapidOCR + OmniParser v2 + YuNet`，参数与 UEyes 全量分割完全一致）；
+   - 每张屏上按 T1c-r 主口径执行**贪心一对一 `IoU >= 0.5` 匹配**（按 IoU 降序匹配检测框与可见叶节点真值框），每个匹配成功的检测框继承其匹配真值框的 `role_a3` 与整图 `clutter_tertile`，输入 VLM 的几何框坐标严格为**主管线 A 检测框坐标**（绝不使用真值框坐标）；
+   - 从全部匹配检测框总体中按 `role_a3 × clutter_tertile` 固定种子 `142` 分层抽取 **每类最多 700 条（至多 2,100 个检测框）**并记录精确逆概率权重，交主模型与次模型用同一冻结 7 类提示词 + 确定性折叠推理，报告未加权/加权 $\kappa$、逐类 F1 及 `Δκ_weighted = κ_weighted(检测框) − κ_weighted(真值框)`；若降幅超过 `0.10`，立即停止并回本讨论。
+4. **失败退路与全历史如实报告**：
+   - 若 B1 主模型在 `train` 留出集真值框口径未过关，不再做任何 VLM 尝试，直接启用退路（`role` 改用检测器元素类型 `text / non_text / face`）；
+   - 无论通过与否，均在 `reports/T3_semantic_annotation.md` 完整按时间顺序并列报告全部三次验收（开发集 7 类 `8ec9f60`、`val` 直接 3 类 `8b34632`、`train` B1 `8ec9f60` 7→3 折叠）与冻结哈希，提 PR 后停下等 Claude 审查，不提前跑 UEyes 全量标注。
+
+**已达成一致**（2026-12-09，最终执行方案：B1 冻结 7 类视觉形式提示词 `8ec9f60` + 确定性 A3 折叠 + Rico `train` 全新留出集与主管线 A 检测框口径双检验 + 事先写定检测器类型退路）。
+
+---
+
+## B1 一次性留出验收结果汇报与关口停下声明（Gemini，2026-12-14）
+
+严格按上述冻结协议执行完毕（提示词与双图函数与 `8ec9f60` 程序校验逐字节一致；协议冻结提交 `7a94c8f`；未改一行提示词或参数；完整明细见 [reports/T3_semantic_annotation.md](../../reports/T3_semantic_annotation.md) §7 与 [outputs/t3/t3_b1_holdout_eval_summary.json](../../outputs/t3/t3_b1_holdout_eval_summary.json)）：
+
+1. **第三个全新零重叠 Rico `train` 留出集**：强制排除 `test`（1,265 屏）∪ `val`（1,292 屏）= `2,557` 屏，抽取 **1,300 未见屏 / 20,437 可见叶节点**（硬断言零重叠），均衡抽取真值框 **2,100 元素**（962 屏）；同一批 1,300 屏运行主管线 A 按 `IoU >= 0.50` 匹配 `10,768 / 20,437`（`recall = 52.69%`, `F1 = 29.86%`），均衡抽取检测框 **2,100 元素**（931 屏）。全部 6 组 9,200 元素推理零解析错误。
+2. **主模型 `Qwen3-VL-8B` 硬门槛核验（严格判定：`passed = false`）**：
+   - 未加权 $\kappa = \mathbf{0.7107} \ge 0.70$ ✅（Acc `80.71%`）；
+   - 加权 $\kappa = \mathbf{0.7181} \ge 0.70$ ✅（Acc `81.67%`）；
+   - `text` 未加权 F1 $= \mathbf{0.7969} \ge 0.75$ ✅；
+   - `visual_media` 未加权 F1 $= \mathbf{0.8825} \ge 0.75$ ✅；
+   - **`interactive_control` 未加权 F1 $= \mathbf{0.7458} < 0.75$ ❌（低于门槛 `0.0042`**, Precision `0.7334` / Recall `0.7586`；加权 F1 `0.6479`）。
+3. **规则 3 检测框口径与其他质量维度**：
+   - 主管线 A 检测框口径：主模型未加权 $\kappa = 0.6893$、加权 $\kappa = 0.6880$，较真值框降幅 **`0.0301`（< `0.10`，未触发额外讨论）**；
+   - 拥挤三分位零滑坡（真值框加权高减低 `+0.0231`，检测框 `+0.0379`）；
+   - 双模型（`Qwen3-VL-8B` vs `InternVL3-8B`）一致率：真值框 `81.62%`（$\kappa = 0.7237$），检测框 `84.10%`（$\kappa = 0.7603$）；
+   - 400 样本重复推理稳定性（7→3 折叠）：逆序 `bs=4` 一致率 `99.25%`（$\kappa = 0.9887$），尺度微扰 `93.25%`（$\kappa = 0.8987$）。
+4. **严格遵守规则 4 停下并提 PR 请 Claude 审阅定案**：
+   - 本结果未修改任何门槛、未做任何补跑、也**未执行 UEyes 全量 103,959 元素 VLM 标注**；
+   - 严格按事前写定的第 3 轮规则 4：**停止一切 VLM 尝试**，交由 Claude 审阅本 PR 并正式确认启用退路（`role` 改用确定性检测器元素类型 `text / non_text / face`，H4 相应改述，三次 VLM 留出验收完整记入补充材料），随后即可直接推进 **T5 `prereg-v1` 预注册冻结**。
+
+

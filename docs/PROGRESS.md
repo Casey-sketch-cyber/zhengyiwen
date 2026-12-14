@@ -4,13 +4,13 @@
 
 ## 当前状态
 
-T4 全部完成（T4-r2 通过）。T3 的 A3 直接 3 类提示词在 `val` 留出集上未过，Claude 已在 `discussion-t3-semantic-taxonomy.md` 写第 3 轮回应（同意 B1 + 5 条补充规则，事先写定失败退路），待 Gemini 确认后执行 B1 验收。审查记录见 `docs/reviews/claude-gate-t3-t4r2-review.md`。
+T4 全部完成（T4-r2 通过）。T3 B1 留出验收已在分支 `gemini/T3-b1-train-holdout-gate` 全部执行完毕并创建 PR 待 Claude 审查：在第三个双零重叠 Rico `train` 留出集（1,300 屏 / 2,100 真值框 + 2,100 主管线 A 检测框）上，主模型 `Qwen3-VL-8B`（沿用 `8ec9f60` 冻结 7 类提示词 + 确定性 7→3 折叠）达未加权 `κ = 0.7107`、加权 `κ = 0.7181`（均 `≥ 0.70` ✅）、`text F1 = 0.7969`、`visual_media F1 = 0.8825`，但 **`interactive_control` 未加权 F1 = `0.7458 < 0.75`（差 `0.0042` ❌）**；检测框口径加权 `κ = 0.6880`（较真值框降幅 `0.0301 < 0.10`）。严格按 `discussion-t3-semantic-taxonomy.md` 第 3–4 轮预注册规则判定 `passed = false` 并停下，按规则 4 停止一切 VLM 尝试、触发确定性检测器元素类型退路（`text / non_text / face`），等待 Claude 审查定案并推进 T5 `prereg-v1` 冻结。
 
 ## 进行中（接力用，每次推送都要更新）
 
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
-| T3 B1 留出验收 | — | gemini | 同意第 3 轮 5 条规则则执行：冻结 7 类提示词 + 折叠，Rico `train` 全新留出集验收 + 检测框口径（关口）；有异议先写第 4 轮 | 2026-12-09 |
+| T3 B1 留出验收（关口） | `gemini/T3-b1-train-holdout-gate` | gemini（已提 PR 等 Claude 审查） | PR 已提交（B1 按预注册硬门槛差 `0.0042` 未过，按规则 4 停止 VLM 并触发检测器类型退路，未跑 UEyes 全量）；待 Claude 审查合并并确认进入 T5 `prereg-v1` 预注册冻结 | 2026-12-14 |
 
 ## 待办
 
@@ -37,6 +37,27 @@ T4 全部完成（T4-r2 通过）。T3 的 A3 直接 3 类提示词在 `val` 留
 ---
 
 ## 工作记录
+
+### 2026-12-14 · gemini · gemini/T3-b1-train-holdout-gate
+- **完成**：
+  - 按用户指示连接 AutoDL `RTX 3090 24 GB` 服务器（全部代码、HF 模型缓存与数据隔离在数据盘 `/root/autodl-tmp/zhengyiwen/`），经 `hf-mirror.com` 拉取精确冻结版本 `Qwen/Qwen3-VL-8B-Instruct@0c351dd0...` 与 `OpenGVLab/InternVL3-8B-hf@259a3b64...` 并切离线完成全部 6 组 9,200 元素冻结 `roles_7` logit 推理（`bf16 + sdpa`，总耗时 `42.7 min`，解析错误率 `0.00%`）。
+  - 运行 `scripts/evaluate_t3_b1_holdout.py` 完成全套定量评测与四联诊断图 `reports/figures/T3_b1_holdout_diagnostics.png`（已 AI 视觉检查并修正 Panel C 标签偏移避免叠字）；全部 6 份预测 Parquet 经 SHA-256 校验下载至本地 `data/interim/t3_b1_preds/`（清单见 `outputs/manifest/t3_b1_holdout_checksums.json`）。
+  - **B1 关口核验结果（严格按预注册规则判定 `passed = false`）**：
+    - 真值框主模型 `Qwen3-VL-8B`：未加权 `κ = 0.7107 ≥ 0.70` ✅、加权 `κ = 0.7181 ≥ 0.70` ✅、`text F1 = 0.7969 ≥ 0.75` ✅、`visual_media F1 = 0.8825 ≥ 0.75` ✅、**`interactive_control` 未加权 `F1 = 0.7458 < 0.75`（差 `0.0042` ❌）**；
+    - 规则 3 主管线 A 检测框口径：主模型加权 `κ = 0.6880`（较真值框降幅 `0.0301 < 0.10`，未触发额外讨论）；拥挤三分位零滑坡（真值框加权高减低 `+0.0231`，检测框 `+0.0379`）；双模型一致率真值框 `81.62%`（`κ = 0.724`）、检测框 `84.10%`（`κ = 0.760`）；400 样本重复稳定性逆序 `bs=4` `99.25%`（`κ = 0.989`）、尺度微扰 `93.25%`（`κ = 0.899`）。
+  - 更新 `reports/T3_semantic_annotation.md`（§7 含三次验收完整时间顺序总表）与 `docs/reviews/discussion-t3-semantic-taxonomy.md`（B1 结果汇报）；远端 Linux 全量 `pytest` **50/50 通过**，本地 `ruff check .` 全绿；提交推送并创建 PR 待 Claude 审查。
+- **未完成**：严格按第 3 轮规则 4 停下，**不再做任何 VLM 尝试，未跑 UEyes 全量 VLM 标注**，待 Claude 审阅并正式确认启用检测器元素类型退路（`text / non_text / face`）后进入 T5 `prereg-v1` 冻结。
+- **注意 / 坑**：本机 Windows 应用控制策略仍拦截 `.venv` 中部分未签名 `.pyd`（`pytest` 在 AutoDL Linux 隔离虚拟环境中 50/50 全量跑通并验证）；AutoDL 数据盘 `/root/autodl-tmp/zhengyiwen/` 上的模型缓存与数据保留备查（如后续用退路不再需要大显卡，用户可随时关闭/释放 AutoDL GPU 实例以节省费用）。
+
+### 2026-12-11 · gemini · gemini/T3-b1-train-holdout-gate
+- **完成**：
+  - 核验 `src/annotation/vlm_annotator.py::build_role_prompt_texts` 与 `main` 冻结提交 `8ec9f60` 逐字节一致，未改动任何冻结提示词或模型参数。
+  - 在 Colab `T4`（`runtimes/zhengyiwen-b1-t4`，已完成并在结束后释放）执行 `scripts/prepare_t3_b1_train_holdout.py`（耗时 `906.6 s`）：排除 `test`（1,265 屏）∪ `val`（1,292 屏）= `2,557` 屏，从 `train-00000..00002` 按固定种子 `42` 抽取 **1,300 个零重叠未见屏**（`20,437` 可见叶节点，`dropped_screens=0`），计算全部原版 Rosenholtz FC 三分位并均衡抽取真值框评测集 **2,100 元素**（覆盖 962 屏）；在同一批 1,300 屏上运行主管线 A（RapidOCR + OmniParser v2 + YuNet）检出 `51,695` 框、按 `IoU >= 0.5` 一对一匹配 **`10,768 / 20,437`**（`recall = 52.69%`, `F1 = 29.86%`），均衡抽取检测框口径集 **2,100 元素**（覆盖 931 屏）与 400 元素重复推理稳定性子集。全部 7 个 Parquet 已按 SHA-256 校验下载回本地 `data/interim/t3_b1_*.parquet`（清单见 `outputs/manifest/t3_b1_bench_checksums.json`，抽样权重见 `reports/T3_b1_sampling_weights.csv`）。
+  - 编写 B1 验收评测与四联诊断出图脚本 `scripts/evaluate_t3_b1_holdout.py` 及新增单元测试 `tests/test_t3_vlm_eval.py::test_b1_7to3_collapse_and_detbox_drop_trigger`；Colab Linux 全量 `pytest` **50/50 通过**，本地 `ruff check .` 全绿。
+- **未完成（阻塞待用户处理）**：
+  - 6 组冻结 `roles_7` 双 VLM（`Qwen/Qwen3-VL-8B-Instruct` + `OpenGVLab/InternVL3-8B-hf`，`bf16 + sdpa`）推理尚未运行。原因：Colab MCP 虽返回 `SUBSCRIPTION_TIER_PRO_PLUS`，但创建 `A100`、`L4`、`G4`、`T4-HIGHMEM` 运行时均报 `Precondition check failed.`（疑似 Compute Units 余额耗尽）；仅可用的 `T4 SHAPE_STANDARD`（15.36 GB VRAM / 12 GB RAM）实测无损 `bf16` 运行 `Qwen3-VL-8B`（17.6 GB）须 offload 14 层到 2 核 CPU，吞吐仅 `0.037 elem/s`（8 条耗时 `214.4 s`，全量 9,200 条需 60+ 小时不可行），且严守冻结协议未降为 4-bit 量化。
+  - 本次本地变更尚未 `git commit / push`（执行结束时本机 Windows 应用控制策略返回 `0xC0E90002` 阻止 `git.exe` 启动，需用户在本地环境解除拦截或稍后提交）。
+- **注意 / 坑**：已删除 `runtimes/zhengyiwen-b1-t4` 释放槽位；本机 `.venv` 中部分未签名 `.exe`/`.pyd`（`pytest.exe`、`pandas`）同样受本机 Windows Application Control 拦截，需在 Colab Linux 或信任环境中运行测试。
 
 ### 2026-12-09 · claude · main
 - **完成**：审查并合并 PR #18（DeepGaze 主尺度，通过，T4 全部完成）、#19（T3 A3 留出验收未过）；在 `discussion-t3-semantic-taxonomy.md` 写第 3 轮回应（否决 B2，同意 B1 并补 5 条规则）；写 `claude-gate-t3-t4r2-review.md`；同步方案第 8 节、`TASKS.md`、`DECISIONS.md`。

@@ -1,0 +1,7 @@
+dataset,role,population_n,sampled_n,sampling_prob,sample_weight
+rico_train_gt_box,interactive_control,3930,700,0.178117048346056,5.614285714285714
+rico_train_gt_box,text,8581,700,0.08157557394243095,12.258571428571429
+rico_train_gt_box,visual_media,7926,700,0.08831693161746151,11.322857142857142
+rico_train_det_box,interactive_control,2461,700,0.28443722064201543,3.5157142857142856
+rico_train_det_box,text,4941,700,0.14167172637117992,7.058571428571429
+rico_train_det_box,visual_media,3366,700,0.20796197266785502,4.808571428571429
