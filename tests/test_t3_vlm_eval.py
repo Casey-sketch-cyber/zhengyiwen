@@ -148,3 +148,85 @@ def test_a3_3class_prompt_collapse_and_parser() -> None:
     assert parse_role_output_a3("C") == "visual_media"
     assert parse_role_output_a3('{"role": "visual_media"}') == "visual_media"
     assert parse_role_output_a3("invalid_token") is None
+
+
+def test_b1_7to3_collapse_and_detbox_drop_trigger(tmp_path) -> None:
+    """验证 B1 确定性 7→3 折叠与检测框口径降幅 > 0.10 触发讨论逻辑。"""
+    from scripts.evaluate_t3_b1_holdout import collapse_preds_to_a3, evaluate_b1_predictions
+
+    # 1. 校验 7→3 折叠映射
+    df_raw = pd.DataFrame(
+        {
+            "pred_role": [
+                "heading_title",
+                "body_text",
+                "button_cta",
+                "navigation",
+                "input_control",
+                "icon",
+                "image_media",
+                "parse_error",
+            ]
+        }
+    )
+    collapsed = collapse_preds_to_a3(df_raw)["pred_role_a3"].tolist()
+    assert collapsed == [
+        "text",
+        "text",
+        "interactive_control",
+        "interactive_control",
+        "interactive_control",
+        "visual_media",
+        "visual_media",
+        "parse_error",
+    ]
+
+    # 2. 合成 GT（完美 7→3 折叠）与 DetBox（故意制造低 κ，降幅 > 0.10）
+    gt_rows = []
+    roles_7_true = ["body_text", "button_cta", "icon"] * 6
+    roles_a3_true = ["text", "interactive_control", "visual_media"] * 6
+    terts = ["low", "medium", "high"] * 6
+    for i in range(18):
+        gt_rows.append(
+            {
+                "image_id": f"rico_train_{i}",
+                "role_7": roles_7_true[i],
+                "role_rico_eval": "text_content" if roles_7_true[i] == "body_text" else roles_7_true[i],
+                "role_a3": roles_a3_true[i],
+                "clutter_tertile": terts[i],
+                "sample_weight": 2.0,
+                "pred_role": roles_7_true[i],
+                "pred_prob": 0.95,
+                "raw_output": "B",
+                "det_element_type": "text" if roles_a3_true[i] == "text" else "non_text",
+                "match_iou": 0.80,
+            }
+        )
+    df_gt = pd.DataFrame(gt_rows)
+    df_det = df_gt.copy()
+    # 故意把前 6 个检测框全部错标为 body_text，制造显著加权 κ 降幅 (> 0.10)
+    df_det.loc[:5, "pred_role"] = "body_text"
+
+    df_rep = df_gt.iloc[:6].copy().reset_index(drop=True)
+    df_rep["holdout_row_idx"] = np.arange(6, dtype=np.int64)
+
+    preds_dir = tmp_path / "preds"
+    preds_dir.mkdir(parents=True)
+    df_gt.to_parquet(preds_dir / "b1_gt_qwen3_vl_8b.parquet", index=False)
+    df_gt.to_parquet(preds_dir / "b1_gt_internvl3_8b.parquet", index=False)
+    df_det.to_parquet(preds_dir / "b1_det_qwen3_vl_8b.parquet", index=False)
+    df_det.to_parquet(preds_dir / "b1_det_internvl3_8b.parquet", index=False)
+    df_rep.iloc[::-1].to_parquet(preds_dir / "b1_repeat_det_rev_400.parquet", index=False)
+    df_rep.to_parquet(preds_dir / "b1_repeat_jitter_400.parquet", index=False)
+
+    summary = evaluate_b1_predictions(
+        preds_dir=preds_dir,
+        out_json=tmp_path / "summary.json",
+        reports_dir=tmp_path / "reports",
+        manifest_dir=tmp_path / "manifest",
+    )
+    assert summary["gate_checks"]["passed"] is True
+    assert abs(summary["gate_checks"]["observed_weighted_kappa"] - 1.0) < 1e-9
+    assert summary["detected_box_check"]["qwen3_vl_8b"]["triggered_discussion"] is True
+    assert (tmp_path / "reports/figures/T3_b1_holdout_diagnostics.png").exists()
+
