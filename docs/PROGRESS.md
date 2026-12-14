@@ -4,13 +4,13 @@
 
 ## 当前状态
 
-T3 关闭（2026-12-14，PR #20 已合并）：B1 留出验收未过（主模型 `interactive_control` F1 = 0.746 < 0.75），已按事先写定的退路改用检测器元素类型 `type`（text / non_text / face），主分析删去 `role`，H4 改述为元素类型。T2、T4 均已完成，下一步 **T5 冻结**（Claude 主导写预注册内容）。审查记录见 `docs/reviews/claude-gate-t3-b1-review.md`。
+T5 完成（2026-12-14）：主分析设定已冻结于 `docs/PREREGISTRATION.md`，Git 标签 `prereg-v1` 已推送。T3 已关闭（检测器元素类型退路，PR #20）。下一步 **T6 主分析**（默认执行者 Gemini），必须严格按预注册执行，出结果后停下等 Claude 审查。
 
 ## 进行中（接力用，每次推送都要更新）
 
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
-| T5 冻结假设与模型设定 | — | claude | Claude 按 `TASKS.md` T5 清单把 H1–H5 检验量、Model 1 公式（已删 `role`）、判定规则等写进 `DECISIONS.md`；写完后由执行者打 `prereg-v1` 标签并推送 | 2026-12-14 |
+| T6 GLMM 与可解释 ML | 新建 `gemini/T6-main-analysis` | gemini | 先读 `docs/PREREGISTRATION.md`：按第 1–2 节构建风险集数据（注意 S1 offset 用 0.42 s），在 Linux 上装 R 4.x 拟合 Model 1（glmmTMB，按 3.1 降阶），再做 C1–C9、3.3 的 H3 判定、Model 2、两阶段、H5；结果写 `reports/T6_main_results.md`，交 PR 后停下等 Claude 审查，不得为迁就结果改设定 | 2026-12-14 |
 | T3 复现补档（小 PR，不阻塞 T5） | 新建 `gemini/T3-b1-repro-scripts` | gemini | 把 AutoDL 上的截图还原脚本与 6 组推理总控脚本（含精确命令行）补进 `scripts/`，并在 `reports/T3_semantic_annotation.md` §7.1 写明复现命令；不得改动任何结果数字 | 2026-12-14 |
 
 ## 待办
@@ -28,7 +28,8 @@ T3 关闭（2026-12-14，PR #20 已合并）：B1 留出验收未过（主模型
 - [x] 方案 v1.0 用户确认（2026-12-03）
 - [x] T3：语义角色 VLM 三次留出验收均未过，启用检测器元素类型退路（PR #20，2026-12-14）
 - [ ] T3 复现补档：AutoDL 截图还原与推理总控脚本入库（Gemini）
-- [ ] 伦理声明：确认学校对公开数据二次分析是否需要豁免（需用户确认）
+- [x] T5：预注册冻结，标签 `prereg-v1`（2026-12-14）
+- [x] 伦理声明：用户 2026-12-14 答复不需要伦理豁免（论文按"公开、去标识化数据的二次分析"撰写伦理声明）
 
 ## 已知问题
 
@@ -40,6 +41,10 @@ T3 关闭（2026-12-14，PR #20 已合并）：B1 留出验收未过（主模型
 ---
 
 ## 工作记录
+
+### 2026-12-14 · claude · main（T5）
+- **完成**：起草并冻结预注册 `docs/PREREGISTRATION.md`（排除规则、归属规则、变量定义、Model 1 公式与降阶、C1–C9 检验量与 Holm 家族、H3 判定、Model 2、两阶段、H5、保底条件），同步 `RESEARCH_PLAN.md`、`DECISIONS.md`、`TASKS.md`；打标签 `prereg-v1` 并推送。冻结前只看了与结果无关的描述统计（元素面积、每图元素数、试次有效注视时长、字号覆盖率）。
+- **下一步**：T6 交 Gemini 执行。
 
 ### 2026-12-14 · claude · main
 - **完成**：审查并合并 PR #20（T3 B1 留出验收）。用本地预测文件独立重算全部指标，与报告一致；确认冻结纪律、测试 50/50、无密钥入库。判定未过（`interactive_control` F1 0.746，按总体权重 0.648，图像整群 bootstrap 95% CI [0.716, 0.773]），按规则 4 启用退路。因退路与 `type` 是同一变量，Model 1 删去 `role`；同步 `RESEARCH_PLAN.md`（H4、6.2、7.1、7.8、7.9、第 8 节）、`DECISIONS.md`、`TASKS.md`，关闭 `discussion-t3-semantic-taxonomy.md`；写 `claude-gate-t3-b1-review.md`。
