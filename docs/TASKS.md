@@ -115,6 +115,7 @@
 - 验收：在公开基准上 Cohen's κ ≥ 0.70、主要类别 F1 ≥ 0.75；报告混淆矩阵；按拥挤三分位报告准确率，高拥挤组无系统性误标；报告两模型一致性。不达标则迭代。
 
 - **（2026-12-09，讨论第 3 轮）** 原 7 类未过关口；A3 直接 3 类提示词在 `val` 留出集上未过（κ 0.44 / 0.47）。当前方案 B1：主模型 Qwen3-VL-8B 用 `main` 上冻结的 7 类提示词（`8ec9f60`）+ 确定性折叠为 3 类（次模型 InternVL3-8B 同提示词），在 Rico `train` 分片全新留出集（≥ 1,200 屏，与 `test`、`val` 零重叠）上一次性验收，门槛只对主模型：加权与未加权 κ ≥ 0.70，三类未加权 F1 ≥ 0.75。另报检测框口径（主管线 A 框匹配真值后交 VLM），加权 κ 比真值框口径低 0.10 以上则先讨论。若 B1 不过：`role` 改用检测器元素类型（text / non_text / face），不再尝试 VLM。详见 `docs/reviews/discussion-t3-semantic-taxonomy.md`。
+- **（2026-12-14，T3 关闭）** B1 未过（主模型真值框口径 κ 0.711 / 0.718 达标，但 `interactive_control` F1 = 0.746 < 0.75；PR #20）。已启用退路：主分析不设 `role`，只用检测器元素类型 `type`（text / non_text / face），不对 UEyes 做 VLM 标注；H4 相应改述。遗留：执行者补入 AutoDL 截图还原脚本与 6 组推理总控脚本（复现用，不阻塞 T5）。见 `docs/reviews/claude-gate-t3-b1-review.md`。
 
 ### T4 整图层特征（可与 T2 并行）
 - 实现或移植 Feature Congestion、Subband Entropy、Edge Density（参考 Rosenholtz 2007 的 MATLAB 实现，移植后要用其示例图核对数值）、Bravo & Farid (2008) 多尺度分割拥挤，接入 AIM 的相关指标；计算元素周边环带拥挤。

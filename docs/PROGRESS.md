@@ -4,13 +4,14 @@
 
 ## 当前状态
 
-T4 全部完成（T4-r2 通过）。T3 B1 留出验收已在分支 `gemini/T3-b1-train-holdout-gate` 全部执行完毕并创建 PR 待 Claude 审查：在第三个双零重叠 Rico `train` 留出集（1,300 屏 / 2,100 真值框 + 2,100 主管线 A 检测框）上，主模型 `Qwen3-VL-8B`（沿用 `8ec9f60` 冻结 7 类提示词 + 确定性 7→3 折叠）达未加权 `κ = 0.7107`、加权 `κ = 0.7181`（均 `≥ 0.70` ✅）、`text F1 = 0.7969`、`visual_media F1 = 0.8825`，但 **`interactive_control` 未加权 F1 = `0.7458 < 0.75`（差 `0.0042` ❌）**；检测框口径加权 `κ = 0.6880`（较真值框降幅 `0.0301 < 0.10`）。严格按 `discussion-t3-semantic-taxonomy.md` 第 3–4 轮预注册规则判定 `passed = false` 并停下，按规则 4 停止一切 VLM 尝试、触发确定性检测器元素类型退路（`text / non_text / face`），等待 Claude 审查定案并推进 T5 `prereg-v1` 冻结。
+T3 关闭（2026-12-14，PR #20 已合并）：B1 留出验收未过（主模型 `interactive_control` F1 = 0.746 < 0.75），已按事先写定的退路改用检测器元素类型 `type`（text / non_text / face），主分析删去 `role`，H4 改述为元素类型。T2、T4 均已完成，下一步 **T5 冻结**（Claude 主导写预注册内容）。审查记录见 `docs/reviews/claude-gate-t3-b1-review.md`。
 
 ## 进行中（接力用，每次推送都要更新）
 
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
-| T3 B1 留出验收（关口） | `gemini/T3-b1-train-holdout-gate` | gemini（已提 PR 等 Claude 审查） | PR 已提交（B1 按预注册硬门槛差 `0.0042` 未过，按规则 4 停止 VLM 并触发检测器类型退路，未跑 UEyes 全量）；待 Claude 审查合并并确认进入 T5 `prereg-v1` 预注册冻结 | 2026-12-14 |
+| T5 冻结假设与模型设定 | — | claude | Claude 按 `TASKS.md` T5 清单把 H1–H5 检验量、Model 1 公式（已删 `role`）、判定规则等写进 `DECISIONS.md`；写完后由执行者打 `prereg-v1` 标签并推送 | 2026-12-14 |
+| T3 复现补档（小 PR，不阻塞 T5） | 新建 `gemini/T3-b1-repro-scripts` | gemini | 把 AutoDL 上的截图还原脚本与 6 组推理总控脚本（含精确命令行）补进 `scripts/`，并在 `reports/T3_semantic_annotation.md` §7.1 写明复现命令；不得改动任何结果数字 | 2026-12-14 |
 
 ## 待办
 
@@ -25,6 +26,8 @@ T4 全部完成（T4-r2 通过）。T3 B1 留出验收已在分支 `gemini/T3-b1
 - [x] T1c：元素分割管线选型并跑完全部图像（通过，主管线 A）
 - [x] T1c-r：扩大基准、匹配口径与过滤敏感性、按类别召回率与 UEyes 覆盖率（PR #9 待审查）
 - [x] 方案 v1.0 用户确认（2026-12-03）
+- [x] T3：语义角色 VLM 三次留出验收均未过，启用检测器元素类型退路（PR #20，2026-12-14）
+- [ ] T3 复现补档：AutoDL 截图还原与推理总控脚本入库（Gemini）
 - [ ] 伦理声明：确认学校对公开数据二次分析是否需要豁免（需用户确认）
 
 ## 已知问题
@@ -37,6 +40,11 @@ T4 全部完成（T4-r2 通过）。T3 B1 留出验收已在分支 `gemini/T3-b1
 ---
 
 ## 工作记录
+
+### 2026-12-14 · claude · main
+- **完成**：审查并合并 PR #20（T3 B1 留出验收）。用本地预测文件独立重算全部指标，与报告一致；确认冻结纪律、测试 50/50、无密钥入库。判定未过（`interactive_control` F1 0.746，按总体权重 0.648，图像整群 bootstrap 95% CI [0.716, 0.773]），按规则 4 启用退路。因退路与 `type` 是同一变量，Model 1 删去 `role`；同步 `RESEARCH_PLAN.md`（H4、6.2、7.1、7.8、7.9、第 8 节）、`DECISIONS.md`、`TASKS.md`，关闭 `discussion-t3-semantic-taxonomy.md`；写 `claude-gate-t3-b1-review.md`。
+- **未完成**：T5 预注册内容待 Claude 起草；T3 复现脚本待 Gemini 补档。
+- **注意**：T5 起不再需要 GPU，AutoDL 实例可关机，数据盘保留。
 
 ### 2026-12-14 · gemini · gemini/T3-b1-train-holdout-gate
 - **完成**：
