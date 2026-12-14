@@ -214,9 +214,18 @@
 3. **主管线 A 检测框口径（规则 3 新增）**：
    - 在上述同一批 1,300 屏上运行与 UEyes 全量分割参数完全一致的 T1c 主管线 A（`RapidOCR + OmniParser v2 + YuNet`），共检出 `51,695` 个预测框，按贪心一对一 `IoU >= 0.50` 匹配真值成功 **`10,768 / 20,437`**（框级 `Recall = 52.69%`, `Precision = 20.83%`, `F1 = 29.86%`；按真值类为 `text 4,941`、`visual_media 3,366`、`interactive_control 2,461`；按检测器类型为 `non_text 5,666`、`text 5,089`、`face 13`）。
    - 从 10,768 个匹配检测框中按 `role_a3 × clutter_tertile` 固定种子 `142` 分层均衡抽取 **2,100 个检测框**（每类 700，覆盖 931 屏），输入 VLM 的几何坐标严格为**主管线 A 预测框坐标**。
-4. **执行环境与校验和**：
+4. **执行环境、复现命令与校验和**：
    - 第 1 阶段留出集与主管线 A 检测在 Colab `T4`（`906.6 s`）完成并经 SHA-256 持久化（[outputs/manifest/t3_b1_bench_checksums.json](../outputs/manifest/t3_b1_bench_checksums.json)）；
    - 第 2 阶段全部 6 组冻结 `bf16 + sdpa` 双 VLM 推理（共 9,200 元素推理，离线加载精确 HF 冻结权重 `Qwen/Qwen3-VL-8B-Instruct@0c351dd0...` 与 `OpenGVLab/InternVL3-8B-hf@259a3b64...`）因 Colab 高阶 GPU 配额受限，按用户指示在 AutoDL `RTX 3090 24 GB` 数据盘隔离环境中完成（总耗时 `2,561.5 s` / `42.7 min`，解析错误率 **`0.00%`**），全部 6 份预测表均通过 SHA-256 校验持久化至本地 `data/interim/t3_b1_preds/`（清单见 [outputs/manifest/t3_b1_holdout_checksums.json](../outputs/manifest/t3_b1_holdout_checksums.json)）。
+   - **一键复现命令**（全部脚本已入库）：
+     ```bash
+     # 1. 构建双零重叠 Rico train 留出集（真值框 2,100 + 主管线 A 检测框 2,100）
+     python scripts/prepare_t3_b1_train_holdout.py --n-screens 1300 --max-per-role 700 --seed 42
+     # 2. 若在独立 GPU 环境接续推理，还原 1,163 张留出截图并校验像素尺寸
+     python scripts/restore_t3_b1_images.py --interim-dir data/interim --rico-dir <rico_cache_dir> --image-dir <b1_img_dir>
+     # 3. 顺序执行全部 6 组冻结 roles_7 双 VLM 推理并自动调用 evaluate_t3_b1_holdout.py 产出汇总与四联图
+     python scripts/run_t3_b1_vlm_suite.py --interim-dir data/interim --image-dir <b1_img_dir> --preds-dir data/interim/t3_b1_preds --offline
+     ```
 
 ### 7.2 主模型门控核验与真值框 vs 检测框对比
 

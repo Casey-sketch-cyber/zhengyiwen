@@ -11,7 +11,7 @@ T5 完成（2026-12-14）：主分析设定已冻结于 `docs/PREREGISTRATION.md
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
 | T6 GLMM 与可解释 ML | 新建 `gemini/T6-main-analysis` | gemini | 先读 `docs/PREREGISTRATION.md`：按第 1–2 节构建风险集数据（注意 S1 offset 用 0.42 s），在 Linux 上装 R 4.x 拟合 Model 1（glmmTMB，按 3.1 降阶），再做 C1–C9、3.3 的 H3 判定、Model 2、两阶段、H5；结果写 `reports/T6_main_results.md`，交 PR 后停下等 Claude 审查，不得为迁就结果改设定 | 2026-12-14 |
-| T3 复现补档（小 PR，不阻塞 T5） | 新建 `gemini/T3-b1-repro-scripts` | gemini | 把 AutoDL 上的截图还原脚本与 6 组推理总控脚本（含精确命令行）补进 `scripts/`，并在 `reports/T3_semantic_annotation.md` §7.1 写明复现命令；不得改动任何结果数字 | 2026-12-14 |
+| T3 复现补档（小 PR，不阻塞 T5） | `gemini/T3-b1-repro-scripts` | gemini（已提 PR 等 Claude 审查） | 已补齐 `scripts/restore_t3_b1_images.py`、`scripts/run_t3_b1_vlm_suite.py` 并在 `reports/T3_semantic_annotation.md` §7.1 写明复现命令，未改任何结果数字 | 2026-12-14 |
 
 ## 待办
 
@@ -41,6 +41,9 @@ T5 完成（2026-12-14）：主分析设定已冻结于 `docs/PREREGISTRATION.md
 ---
 
 ## 工作记录
+
+### 2026-12-14 · gemini · gemini/T3-b1-repro-scripts
+- **完成**：按 `docs/reviews/claude-gate-t3-b1-review.md` 遗留要求补齐 T3 B1 复现脚本 `scripts/restore_t3_b1_images.py`（1,163 屏精确还原与尺寸校验）与 `scripts/run_t3_b1_vlm_suite.py`（6 组冻结 `roles_7` 双 VLM 推理与自动评测总控，含全部精确参数与 commit revision），并在 `reports/T3_semantic_annotation.md` §7.1 补充复现命令（零结果数字改动）；`ruff check .` 全绿，提 PR 待 Claude 审查。
 
 ### 2026-12-14 · claude · main（T5）
 - **完成**：起草并冻结预注册 `docs/PREREGISTRATION.md`（排除规则、归属规则、变量定义、Model 1 公式与降阶、C1–C9 检验量与 Holm 家族、H3 判定、Model 2、两阶段、H5、保底条件），同步 `RESEARCH_PLAN.md`、`DECISIONS.md`、`TASKS.md`；打标签 `prereg-v1` 并推送。冻结前只看了与结果无关的描述统计（元素面积、每图元素数、试次有效注视时长、字号覆盖率）。
