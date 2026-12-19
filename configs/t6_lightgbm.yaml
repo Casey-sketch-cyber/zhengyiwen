@@ -1,0 +1,62 @@
+# T6 可解释机器学习（LightGBM + SHAP）预设定配置（方案 §7.5 & PREREGISTRATION §3.7）
+# 按预注册要求：在运行 T6 前写入 configs/，只在训练折内部按图像分组调参，只在留出折上计算 SHAP。
+
+seed: 42
+n_outer_folds: 5
+n_inner_folds: 3
+group_col: "image"
+target_col: "first_fix"
+
+# 特征清单（与 Model 1 保持一致，不含参与者/图像 ID，防止按 ID 记忆）
+numeric_features:
+  - salience_z
+  - clutter_z
+  - size_log
+  - x
+  - y
+  - reading_rank
+  - font_z
+  - dist_to_start
+  - is_start_element
+  - slice_eff_duration
+
+categorical_features:
+  - slice
+  - type
+  - ui_type
+
+# 内层按图像分组网格搜索空间（轻量固定网格，避免过拟合）
+param_grid:
+  - num_leaves: 31
+    min_child_samples: 200
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    reg_lambda: 1.0
+  - num_leaves: 63
+    min_child_samples: 300
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    reg_lambda: 5.0
+  - num_leaves: 31
+    min_child_samples: 500
+    learning_rate: 0.03
+    subsample: 0.8
+    colsample_bytree: 0.8
+    reg_lambda: 10.0
+
+fixed_params:
+  objective: "binary"
+  metric: "binary_logloss"
+  boosting_type: "gbdt"
+  n_estimators: 800
+  early_stopping_rounds: 40
+  subsample_freq: 1
+  n_jobs: 16
+  verbose: -1
+
+# 留出折 SHAP 与 SHAP 交互值抽样规模（每外折分层抽样确保覆盖全部时间片与界面类型）
+shap_eval_per_fold: 10000
+shap_interaction_per_fold: 4000
+logo_shap_per_ui_type: 10000

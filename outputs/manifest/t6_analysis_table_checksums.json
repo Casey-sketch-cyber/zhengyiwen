@@ -1,0 +1,27 @@
+{
+  "analysis_table.parquet": {
+    "bytes": 86308376,
+    "sha256": "77f95e4a4fff69776f3043bb502eb1ff11f35f0a8ad61a7e1dc34fb0d2b04019",
+    "rows": 3592161
+  },
+  "t6_two_stage_element_trials.parquet": {
+    "bytes": 6079440,
+    "sha256": "5d1c48b0fd5af80f561fde76d5e993e7e91f9c23293a0178cb61cfd817d1db36",
+    "rows": 927266
+  },
+  "t6_h5_trial_entropy.parquet": {
+    "bytes": 575392,
+    "sha256": "c35663857dedf31c49c97ca83c6fe22e7f0a8c60a66968fdf676498979c7b16e",
+    "rows": 18836
+  },
+  "t6_h5_key_element_cox.parquet": {
+    "bytes": 504831,
+    "sha256": "7d5cf10f4b38f0a5a355e07ba1d5b6d898d7b91372c310d68926f68706bd9701",
+    "rows": 18419
+  },
+  "t6_scanpath_features.parquet": {
+    "bytes": 1695198,
+    "sha256": "3e6fcdd0f64047ae3fc9fb063a83726b4abb4953ee5ba38bc01e0709f38af423",
+    "rows": 18836
+  }
+}

@@ -1,0 +1,33 @@
+[
+  {
+    "step": 0,
+    "name": "full_prereg",
+    "re_str": "diag(1 + salience_z + clutter_z + salience_z:clutter_z | participant) + diag(1 + salience_z | image) + (1 | element_uid)",
+    "elapsed_sec": 5660.9,
+    "near_zero_slopes": [],
+    "converged_strict": true,
+    "pdHess": true,
+    "max_abs_grad": 3.59039369e-06,
+    "convergence_code": 0,
+    "se_all_finite": true,
+    "logLik": -459890.79673516,
+    "AIC": 919891.59347033,
+    "BIC": 920611.77801944,
+    "nobs": 3592161,
+    "random_effect_variances": {
+      "participant": {
+        "(Intercept)": 0.00444673,
+        "salience_z": 0.00189458,
+        "clutter_z": 0.00048987,
+        "salience_z:clutter_z": 0.00015251
+      },
+      "image": {
+        "(Intercept)": 0.11564795,
+        "salience_z": 0.06524087
+      },
+      "element_uid": {
+        "(Intercept)": 0.70015517
+      }
+    }
+  }
+]

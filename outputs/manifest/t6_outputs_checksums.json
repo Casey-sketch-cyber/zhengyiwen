@@ -1,0 +1,126 @@
+{
+    "outputs/t6/t6_data_build_summary.json":  {
+                                                  "bytes":  5598,
+                                                  "sha256":  "c9d842d0e8f5133cdd44c9fcff6cbee2108db722aac1023c44080ad17a7ff51b"
+                                              },
+    "outputs/t6/t6_r_part1_summary.json":  {
+                                               "bytes":  23588,
+                                               "sha256":  "a6f240a284ea41d9e1ce7b592f3aec08d3ef3c6b741451292ff88565f8276f0a"
+                                           },
+    "outputs/t6/t6_r_part2_summary.json":  {
+                                               "bytes":  12662,
+                                               "sha256":  "5a05593269ae8ce537694b37438a0821b3ed50842401be7d6081cbf5b578e6e7"
+                                           },
+    "outputs/t6/t6_lgbm_shap_e2_summary.json":  {
+                                                    "bytes":  49882,
+                                                    "sha256":  "9199129a718ea761f807ba6032ea909593b42f9e9d844381d7bbd05560be007d"
+                                                },
+    "outputs/t6/model1_reduction_log.json":  {
+                                                 "bytes":  871,
+                                                 "sha256":  "d07af6172bac6434ffc4f565817924916caa1551af634b3738f7020b53227e5e"
+                                             },
+    "outputs/t6/model1_lme4_check.json":  {
+                                              "bytes":  857,
+                                              "sha256":  "6f24037a41cee9f1e180b3829c5368538ca7b16de9ee7427e80cbed976109243"
+                                          },
+    "outputs/t6/t6_two_stage_full_image_slopes.csv":  {
+                                                          "bytes":  152279,
+                                                          "sha256":  "f5b2844a37b0e6434cc9b95bd66dee824a8989d1a7636a3d8fd7572664efd31c"
+                                                      },
+    "outputs/t6/r_session_info.txt":  {
+                                          "bytes":  4218,
+                                          "sha256":  "c6164bb70fd2823674a1255069098a1f1e60b27f927b0649b48d23d3428c7f56"
+                                      },
+    "outputs/t6/python_pip_freeze.txt":  {
+                                             "bytes":  5505,
+                                             "sha256":  "2d4d0d4be6937304479c6fcf7fb1dff05828993b530ea1d28f5491d02f43648c"
+                                         },
+    "reports/T6_confirmatory_c1_c9.csv":  {
+                                              "bytes":  1717,
+                                              "sha256":  "09deec4f293236c597c700cab9a697d41621bf480bb1f2539f9a9ed47823876a"
+                                          },
+    "reports/T6_model1_fixed_effects.csv":  {
+                                                "bytes":  8280,
+                                                "sha256":  "b793b48ba69a59c3e955e41b93b7ae2e0a56e10759dec6c8110cdfd7b5b2e759"
+                                            },
+    "reports/T6_model1_ame_by_slice_clutter.csv":  {
+                                                       "bytes":  1113,
+                                                       "sha256":  "0117961ec8ef2af781f73b6cb92b543b46c54d6d621b7be03165bb19f0a067da"
+                                                   },
+    "reports/T6_model2_fixed_effects.csv":  {
+                                                "bytes":  8968,
+                                                "sha256":  "22ad08b8663cc347ddcf752c58b2f7a349d7dbacd87b90028d8666d8785f52da"
+                                            },
+    "reports/T6_e1_by_ui_type.csv":  {
+                                         "bytes":  1259,
+                                         "sha256":  "4579b11454f608a1cd43cebaa29388ba8718a3326bdb2cc13e6878127cf31591"
+                                     },
+    "reports/T6_endogeneity_checks.csv":  {
+                                              "bytes":  1179,
+                                              "sha256":  "e996019d695fab61b48e590b9c74ec4cc00e13b13f5de3808346e3bc229148bb"
+                                          },
+    "reports/T6_two_stage_meta.csv":  {
+                                          "bytes":  975,
+                                          "sha256":  "a7a153a9c6696f8827e70bc02e563ae044efcf1478e70ebf80777727304edc35"
+                                      },
+    "reports/T6_h5_entropy_fixed_effects.csv":  {
+                                                    "bytes":  1169,
+                                                    "sha256":  "78a790cfcacb1c233f29d8be25e899196adeb56d4a0adca47eb6afba6a8ff870"
+                                                },
+    "reports/T6_h5_cox_fixed_effects.csv":  {
+                                                "bytes":  1210,
+                                                "sha256":  "9b99509ac2fa16174b96b1c8b95cb7b2e2aac1c859e04b99f1c4bb5ab4787b1d"
+                                            },
+    "reports/T6_gamm_smooth_terms.csv":  {
+                                             "bytes":  501,
+                                             "sha256":  "4c859eebfe6d595b92646fb97e9eccb3b18ab3171cac33e118fbde30c02a5e7a"
+                                         },
+    "reports/T6_gamm_surface_grid.csv":  {
+                                             "bytes":  532508,
+                                             "sha256":  "1d51bfaf2562be197570c3ccadf02a680e937399b0c3700912d8a72b8a30ae4f"
+                                         },
+    "reports/T6_lgbm_cv_metrics.csv":  {
+                                           "bytes":  648,
+                                           "sha256":  "e51c219fa76e0e547b36015fc991d3e0461814d86262d173717c72f34b9cfad0"
+                                       },
+    "reports/T6_lgbm_logo_metrics.csv":  {
+                                             "bytes":  684,
+                                             "sha256":  "697fbe6c7de2adf625431efe07ca8caddcd1a2758bafc041b291b560b8cd9121"
+                                         },
+    "reports/T6_shap_importance.csv":  {
+                                           "bytes":  394,
+                                           "sha256":  "bd7c902e50667db104919938d854873d272b346c0efc5e884ee60ac80927bf39"
+                                       },
+    "reports/T6_shap_salience_clutter_bins.csv":  {
+                                                      "bytes":  631,
+                                                      "sha256":  "d4afc14ce671cbf294f6e47302414ac80cd4862546e4166c2a7c0d083ba5f935"
+                                                  },
+    "reports/T6_shap_slice_clutter_groups.csv":  {
+                                                     "bytes":  547,
+                                                     "sha256":  "5eccfcabfd3a3ef421fe896348deb2313c6286f89a4d5a40bb81c326cb60cc15"
+                                                 },
+    "reports/T6_e2_scanpath_clusters.csv":  {
+                                                "bytes":  802,
+                                                "sha256":  "955d804d97eb063af4aca7e4abb411a3d0e9233cc9a5eeef538ade7dde57eba1"
+                                            },
+    "reports/T6_e2_cluster_by_ui_type.csv":  {
+                                                 "bytes":  187,
+                                                 "sha256":  "6bad145f6986af1d84b837e11374a698d4589f409cc018d697e035dd3cfbd318"
+                                             },
+    "reports/figures/T6_fig_ame_by_slice_clutter.png":  {
+                                                            "bytes":  392480,
+                                                            "sha256":  "3701250f3f72cdcf317aecc67a864be415cb8b2bed290c037c419c7ba6897d54"
+                                                        },
+    "reports/figures/T6_fig_gamm_and_shap.png":  {
+                                                     "bytes":  667001,
+                                                     "sha256":  "0b45e093ad60ec492d91b83c2db27c695fc8094e86d79439731369d331e93052"
+                                                 },
+    "reports/figures/T6_fig_e1_forest_and_two_stage.png":  {
+                                                               "bytes":  606102,
+                                                               "sha256":  "3e4d7c59045b8d53d9904da1d2a84b68f3a717e9af804480570cd0f797e1c68a"
+                                                           },
+    "reports/figures/T6_fig_h5_and_endogeneity.png":  {
+                                                          "bytes":  300369,
+                                                          "sha256":  "5cc0a976b7ef77652665b795d6fe3a33a8cdc9a6b8297870a0998e556dbcd4f1"
+                                                      }
+}

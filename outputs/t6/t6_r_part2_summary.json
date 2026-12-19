@@ -1,0 +1,373 @@
+{
+  "prereg_tag": "prereg-v1",
+  "two_stage": {
+    "full_0.08_7s": {
+      "window": "full_0.08_7s",
+      "n_images_total_elem": 1937,
+      "n_dropped_lt10": 177,
+      "dropped_lt10_by_ui": {
+        "desktop": 27,
+        "mobile": 7,
+        "poster": 139,
+        "web": 4
+      },
+      "n_dropped_fit_or_se": 0,
+      "dropped_fit_by_status": [],
+      "dropped_fit_by_ui": [],
+      "n_images_in_meta": 1760,
+      "mean_salience_slope": 0.13713316,
+      "mean_salience_se": 0.01163505,
+      "mean_salience_p": 6.47000133e-31,
+      "clutter_meta_slope": 0.0322419,
+      "clutter_meta_se": 0.01329211,
+      "clutter_meta_t": 2.42564111,
+      "clutter_meta_ddf": 1755,
+      "clutter_meta_p": 0.01538163,
+      "clutter_ci95_low": 0.00617185,
+      "clutter_ci95_high": 0.05831194,
+      "clutter_ci90_low": 0.01036677,
+      "clutter_ci90_high": 0.05411703,
+      "tau2": 0.11692664,
+      "I2": 78.51024815,
+      "R2": 7.22214043,
+      "elapsed_sec": 14.2
+    },
+    "early_0.08_0.5s": {
+      "window": "early_0.08_0.5s",
+      "n_images_total_elem": 1937,
+      "n_dropped_lt10": 177,
+      "dropped_lt10_by_ui": {
+        "desktop": 27,
+        "mobile": 7,
+        "poster": 139,
+        "web": 4
+      },
+      "n_dropped_fit_or_se": 39,
+      "dropped_fit_by_status": {
+        "constant_y": 39
+      },
+      "dropped_fit_by_ui": {
+        "desktop": 19,
+        "mobile": 5,
+        "poster": 9,
+        "web": 6
+      },
+      "n_images_in_meta": 1721,
+      "mean_salience_slope": 0.20013066,
+      "mean_salience_se": 0.01531116,
+      "mean_salience_p": 2.71224016e-37,
+      "clutter_meta_slope": -0.01574341,
+      "clutter_meta_se": 0.01804798,
+      "clutter_meta_t": -0.87230837,
+      "clutter_meta_ddf": 1716,
+      "clutter_meta_p": 0.38316221,
+      "clutter_ci95_low": -0.05114177,
+      "clutter_ci95_high": 0.01965496,
+      "clutter_ci90_low": -0.04544573,
+      "clutter_ci90_high": 0.01395892,
+      "tau2": 0.04380054,
+      "I2": 16.62533956,
+      "R2": 1.61608982,
+      "elapsed_sec": 14.3
+    },
+    "early_0.08_1.0s": {
+      "window": "early_0.08_1.0s",
+      "n_images_total_elem": 1937,
+      "n_dropped_lt10": 177,
+      "dropped_lt10_by_ui": {
+        "desktop": 27,
+        "mobile": 7,
+        "poster": 139,
+        "web": 4
+      },
+      "n_dropped_fit_or_se": 3,
+      "dropped_fit_by_status": {
+        "constant_y": 3
+      },
+      "dropped_fit_by_ui": {
+        "desktop": 3
+      },
+      "n_images_in_meta": 1757,
+      "mean_salience_slope": 0.2110814,
+      "mean_salience_se": 0.01645692,
+      "mean_salience_p": 4.59827572e-36,
+      "clutter_meta_slope": -0.02065463,
+      "clutter_meta_se": 0.01930536,
+      "clutter_meta_t": -1.06989093,
+      "clutter_meta_ddf": 1752,
+      "clutter_meta_p": 0.28481578,
+      "clutter_ci95_low": -0.05851861,
+      "clutter_ci95_high": 0.01720934,
+      "clutter_ci90_low": -0.05242593,
+      "clutter_ci90_high": 0.01111666,
+      "tau2": 0.12925536,
+      "I2": 47.98348779,
+      "R2": 1.72591667,
+      "elapsed_sec": 16.2
+    }
+  },
+  "h5_entropy_c8": {
+    "term": "C8_H5_entropy_clutter",
+    "estimate": 0.07281363,
+    "se": 0.00502432,
+    "df": 1896.27019938,
+    "t_or_z": 14.49223109,
+    "p_value": 3.2252975e-45,
+    "ci95_low": 0.06295985,
+    "ci95_high": 0.08266741,
+    "n_trials": 18836,
+    "n_images": 1980,
+    "n_participants": 62,
+    "entropy_mean": 3.7397435,
+    "entropy_sd": 0.38074709,
+    "prop_elements_fixated_mean": 0.24388454,
+    "prop_elements_fixated_sd": 0.18767325,
+    "clutter_slope_by_ui_type": {
+      "desktop": {
+        "ui_type": "desktop",
+        "estimate": 0.08974897,
+        "se": 0.01018554,
+        "p_approx": 1.2358606e-18,
+        "ci95_low": 0.06978567,
+        "ci95_high": 0.10971227
+      },
+      "mobile": {
+        "ui_type": "mobile",
+        "estimate": 0.10496565,
+        "se": 0.00924845,
+        "p_approx": 7.45578056e-30,
+        "ci95_low": 0.08683901,
+        "ci95_high": 0.12309229
+      },
+      "poster": {
+        "ui_type": "poster",
+        "estimate": 0.06079124,
+        "se": 0.00704143,
+        "p_approx": 5.95752406e-18,
+        "ci95_low": 0.04699028,
+        "ci95_high": 0.0745922
+      },
+      "web": {
+        "ui_type": "web",
+        "estimate": 0.03574867,
+        "se": 0.01016128,
+        "p_approx": 0.0004346,
+        "ci95_low": 0.01583293,
+        "ci95_high": 0.05566441
+      }
+    }
+  },
+  "h5_cox_c9": {
+    "term": "C9_H5_cox_key_element_clutter",
+    "estimate": -0.30607148,
+    "hazard_ratio": 0.73633398,
+    "se": 0.02328369,
+    "t_or_z": -13.14531565,
+    "p_value": 1.81048424e-39,
+    "ci95_low": -0.35170668,
+    "ci95_high": -0.26043628,
+    "n_trials": 18419,
+    "n_events": 9917,
+    "event_rate": 0.53841142,
+    "n_images": 1936,
+    "elapsed_sec": 31239.4
+  },
+  "gamm_summary": {
+    "elapsed_sec": 209.3,
+    "dev_expl": 0.23551767,
+    "r_sq_adj": 0.12503261,
+    "smooth_terms": [
+      {
+        "term": "te(salience_z,clutter_z):sliceS1",
+        "edf": 10.89551287,
+        "ref_df": 12.81431763,
+        "chi_sq": 939.36111954,
+        "p_value": 0
+      },
+      {
+        "term": "te(salience_z,clutter_z):sliceS2",
+        "edf": 11.54543544,
+        "ref_df": 13.33044356,
+        "chi_sq": 1793.32517719,
+        "p_value": 0
+      },
+      {
+        "term": "te(salience_z,clutter_z):sliceS3",
+        "edf": 13.73361596,
+        "ref_df": 15.7231097,
+        "chi_sq": 2470.80278657,
+        "p_value": 0
+      },
+      {
+        "term": "te(salience_z,clutter_z):sliceS4",
+        "edf": 15.14216817,
+        "ref_df": 17.15205245,
+        "chi_sq": 2745.6133525,
+        "p_value": 0
+      },
+      {
+        "term": "s(participant)",
+        "edf": 57.81304504,
+        "ref_df": 61,
+        "chi_sq": 2493.20623861,
+        "p_value": 0
+      },
+      {
+        "term": "s(image)",
+        "edf": 1685.47025777,
+        "ref_df": 1932,
+        "chi_sq": 15634.23398635,
+        "p_value": 0
+      }
+    ]
+  },
+  "confirmatory_c1_c9": [
+    {
+      "id": "C1",
+      "hypothesis": "H1 (left bias: x < 0)",
+      "term": "C1_H1_x_left_bias",
+      "estimate": -0.22978063,
+      "se": 0.00517352,
+      "stat": -44.41471405,
+      "ci95_low": -0.23992055,
+      "ci95_high": -0.21964071,
+      "ci90_low": -0.23829032,
+      "ci90_high": -0.22127094,
+      "p_raw": 0,
+      "p_holm": 0,
+      "supported": true
+    },
+    {
+      "id": "C2",
+      "hypothesis": "H1 (top bias: y < 0)",
+      "term": "C2_H1_y_top_bias",
+      "estimate": -0.35022943,
+      "se": 0.01282289,
+      "stat": -27.31282807,
+      "ci95_low": -0.37536184,
+      "ci95_high": -0.32509703,
+      "ci90_low": -0.37132121,
+      "ci90_high": -0.32913765,
+      "p_raw": 2.98674116e-164,
+      "p_holm": 2.09071881e-163,
+      "supported": true
+    },
+    {
+      "id": "C3",
+      "hypothesis": "H1 (text > non_text)",
+      "term": "C3_H1_text_vs_nontext",
+      "estimate": 1.63611889,
+      "se": 0.0143148,
+      "stat": 114.29565168,
+      "ci95_low": 1.6080624,
+      "ci95_high": 1.66417537,
+      "ci90_low": 1.61257314,
+      "ci90_high": 1.65966463,
+      "p_raw": 0,
+      "p_holm": 0,
+      "supported": true
+    },
+    {
+      "id": "C4",
+      "hypothesis": "H2 (salience > 0)",
+      "term": "C4_H2_salience_main",
+      "estimate": 0.12511912,
+      "se": 0.01033471,
+      "stat": 12.10668715,
+      "ci95_low": 0.10486346,
+      "ci95_high": 0.14537479,
+      "ci90_low": 0.10812004,
+      "ci90_high": 0.14211821,
+      "p_raw": 9.73470201e-34,
+      "p_holm": 2.9204106e-33,
+      "supported": true
+    },
+    {
+      "id": "C5",
+      "hypothesis": "H3 (salience x clutter competing)",
+      "term": "C5_H3_salience_x_clutter",
+      "estimate": 0.05802123,
+      "se": 0.00903014,
+      "stat": 6.42528368,
+      "ci95_low": 0.04032247,
+      "ci95_high": 0.07571998,
+      "ci90_low": 0.04316797,
+      "ci90_high": 0.07287449,
+      "p_raw": 1.31623821e-10,
+      "p_holm": 2.63247642e-10,
+      "supported": true
+    },
+    {
+      "id": "C6",
+      "hypothesis": "H4 (salience decays over slice)",
+      "term": "C6_H4_salience_linear_trend",
+      "estimate": -0.01154817,
+      "se": 0.03203969,
+      "stat": -0.36043336,
+      "ci95_low": -0.07434481,
+      "ci95_high": 0.05124846,
+      "ci90_low": -0.06424877,
+      "ci90_high": 0.04115242,
+      "p_raw": 0.71852308,
+      "p_holm": 0.71852308,
+      "supported": false
+    },
+    {
+      "id": "C7",
+      "hypothesis": "H4 (text-nontext rises over slice)",
+      "term": "C7_H4_type_text_linear_trend",
+      "estimate": 1.82499707,
+      "se": 0.0713604,
+      "stat": 25.57436803,
+      "ci95_low": 1.68513326,
+      "ci95_high": 1.96486087,
+      "ci90_low": 1.70761966,
+      "ci90_high": 1.94237447,
+      "p_raw": 2.94231942e-144,
+      "p_holm": 1.76539165e-143,
+      "supported": true
+    },
+    {
+      "id": "C8",
+      "hypothesis": "H5 (entropy rises with clutter)",
+      "term": "C8_H5_entropy_clutter",
+      "estimate": 0.07281363,
+      "se": 0.00502432,
+      "stat": 14.49223109,
+      "ci95_low": 0.06295985,
+      "ci95_high": 0.08266741,
+      "p_raw": 3.2252975e-45,
+      "p_holm": 1.61264875e-44,
+      "supported": true
+    },
+    {
+      "id": "C9",
+      "hypothesis": "H5 (key-element hazard drops with clutter)",
+      "term": "C9_H5_cox_key_element_clutter",
+      "estimate": -0.30607148,
+      "se": 0.02328369,
+      "stat": -13.14531565,
+      "ci95_low": -0.35170668,
+      "ci95_high": -0.26043628,
+      "p_raw": 1.81048424e-39,
+      "p_holm": 7.24193698e-39,
+      "supported": true
+    }
+  ],
+  "h3_verdict": {
+    "c5_estimate": 0.05802123,
+    "c5_p_holm": 2.63247642e-10,
+    "c5_ci90": [0.04316797, 0.07287449],
+    "ame_diff_plus1_minus_minus1": 0.00094821,
+    "two_stage_full_clutter_slope": 0.0322419,
+    "ame_same_sign": true,
+    "two_stage_same_sign": true,
+    "element_level_raw_sesoi_0.03": "H3b_anchoring",
+    "element_level_final_sesoi_0.03": "H3b_anchoring",
+    "element_level_raw_sesoi_0.05": "H3b_anchoring",
+    "element_level_final_sesoi_0.05": "H3b_anchoring",
+    "model2_classification_sesoi_0.03": "H3b_anchoring",
+    "note": "Cross-unit robustness (detector-free grid control + IPW) will finalize H3 verdict in T7 per PREREGISTRATION.md §3.3(3)."
+  },
+  "r_session_info": ["R version 4.4.3 (2025-02-28)", "Platform: x86_64-conda-linux-gnu", "Running under: Ubuntu 22.04.4 LTS", "", "Matrix products: default", "BLAS/LAPACK: /root/autodl-tmp/zhengyiwen/r_env/lib/libopenblasp-r0.3.34.so;  LAPACK version 3.12.0", "", "locale:", " [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       ", " [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   ", " [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          ", "[10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   ", "", "time zone: Asia/Shanghai", "tzcode source: system (glibc)", "", "attached base packages:", "[1] splines   parallel  stats     graphics  grDevices utils     datasets ", "[8] methods   base     ", "", "other attached packages:", " [1] dplyr_1.2.1         jsonlite_2.0.0      mgcv_1.9-4         ", " [4] nlme_3.1-170        coxme_2.2-22        bdsmatrix_1.3-7    ", " [7] survival_3.8-12     lmerTest_3.2-1      lme4_2.1-0         ", "[10] metafor_5.0-1       numDeriv_2016.8-1.1 metadat_1.6-0      ", "[13] Matrix_1.7-6        logistf_1.26.1      arrow_25.0.1       ", "", "loaded via a namespace (and not attached):", " [1] generics_0.1.4         tidyr_1.3.2            lattice_0.23-1        ", " [4] digest_0.6.39          magrittr_2.0.5         RColorBrewer_1.1-3    ", " [7] grid_4.4.3             estimability_2.0.0     mice_3.20.0           ", "[10] mvtnorm_1.4-2          operator.tools_1.6.3.1 nnet_7.3-21           ", "[13] backports_1.5.1        purrr_1.2.2            scales_1.4.0          ", "[16] reformulas_0.4.4       Rdpack_2.6.6           cli_3.6.6             ", "[19] rlang_1.3.0            rbibutils_2.4.1        bit64_4.8.6           ", "[22] tools_4.4.3            nloptr_2.2.1           minqa_1.2.8           ", "[25] ggplot2_4.0.5          mathjaxr_2.0-0         boot_1.3-32           ", "[28] broom_1.0.13           assertthat_0.2.1       vctrs_0.7.3           ", "[31] R6_2.6.1               rpart_4.1.27           lifecycle_1.0.5       ", "[34] emmeans_2.0.5          bit_4.6.0              MASS_7.3-66           ", "[37] pkgconfig_2.0.3        gtable_0.3.6           pillar_1.11.1         ", "[40] glue_1.8.1             Rcpp_1.1.2             tibble_3.3.1          ", "[43] tidyselect_1.2.1       farver_2.1.2           formula.tools_1.7.1   ", "[46] compiler_4.4.3         S7_1.0.1              "]
+}

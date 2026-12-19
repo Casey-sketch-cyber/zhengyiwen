@@ -4,14 +4,14 @@
 
 ## 当前状态
 
-T5 完成（2026-12-14）：主分析设定已冻结于 `docs/PREREGISTRATION.md`，Git 标签 `prereg-v1` 已推送。T3 已关闭（检测器元素类型退路，PR #20）。下一步 **T6 主分析**（默认执行者 Gemini），必须严格按预注册执行，出结果后停下等 Claude 审查。
+T6 主分析执行完成（2026-12-19，分支 `gemini/T6-main-analysis`），严格按 `prereg-v1`（`docs/PREREGISTRATION.md`）跑完全部模型并提交 PR，**停下等 Claude 审查**（同时需审查与讨论核心交互指向 **H3b 锚定效应** `+0.05802`、`p_Holm = 2.63e-10` 这一与原稀释预期相反的结果；最终跨单元裁决待 T7 网格对照与 IPW）。T3 复现补档小 PR #21（`gemini/T3-b1-repro-scripts`）亦待 Claude 审查合并。
 
 ## 进行中（接力用，每次推送都要更新）
 
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
-| T6 GLMM 与可解释 ML | 新建 `gemini/T6-main-analysis` | gemini | 先读 `docs/PREREGISTRATION.md`：按第 1–2 节构建风险集数据（注意 S1 offset 用 0.42 s），在 Linux 上装 R 4.x 拟合 Model 1（glmmTMB，按 3.1 降阶），再做 C1–C9、3.3 的 H3 判定、Model 2、两阶段、H5；结果写 `reports/T6_main_results.md`，交 PR 后停下等 Claude 审查，不得为迁就结果改设定 | 2026-12-14 |
-| T3 复现补档（小 PR，不阻塞 T5） | 新建 `gemini/T3-b1-repro-scripts` | gemini | 把 AutoDL 上的截图还原脚本与 6 组推理总控脚本（含精确命令行）补进 `scripts/`，并在 `reports/T3_semantic_annotation.md` §7.1 写明复现命令；不得改动任何结果数字 | 2026-12-14 |
+| T6 GLMM 与可解释 ML | `gemini/T6-main-analysis` | claude（待审查） | 已完成全量 T6 建模、4 张论文图初稿、`reports/T6_main_results.md`、一键脚本 `scripts/run_t6_main.sh` 与校验清单并提交 PR；请 Claude 审查统计设定、核对产出数字并讨论 H3b 锚定结果，通过后再进入 T7 稳健性与网格对照 | 2026-12-19 |
+| T3 复现补档（小 PR，不阻塞 T5/T6） | `gemini/T3-b1-repro-scripts` | claude（待审查） | PR #21 已提交（AutoDL 截图还原与 6 组推理总控脚本入库 + `reports/T3_semantic_annotation.md` §7.1 复现命令），待 Claude 审查合并 | 2026-12-14 |
 
 ## 待办
 
@@ -30,6 +30,7 @@ T5 完成（2026-12-14）：主分析设定已冻结于 `docs/PREREGISTRATION.md
 - [ ] T3 复现补档：AutoDL 截图还原与推理总控脚本入库（Gemini）
 - [x] T5：预注册冻结，标签 `prereg-v1`（2026-12-14）
 - [x] 伦理声明：用户 2026-12-14 答复不需要伦理豁免（论文按"公开、去标识化数据的二次分析"撰写伦理声明）
+- [ ] T6：主分析已完成并提交 PR（`gemini/T6-main-analysis`），待 Claude 审查（2026-12-19）
 
 ## 已知问题
 
@@ -41,6 +42,17 @@ T5 完成（2026-12-14）：主分析设定已冻结于 `docs/PREREGISTRATION.md
 ---
 
 ## 工作记录
+
+### 2026-12-19 · gemini · gemini/T6-main-analysis（T6 主分析完成，待 Claude 审查）
+- **完成**：严格按冻结预注册 `docs/PREREGISTRATION.md`（`prereg-v1`）在 AutoDL Linux x86_64（R 4.4.3 + Python 3.12.3）完成全部 T6 主分析、产出 4 张 300 DPI 论文图初稿（逐张视觉检查并修正刻度/图例）与完整报告 `reports/T6_main_results.md`，提供一键复现脚本 `scripts/run_t6_main.sh`、环境快照（`r_session_info.txt`、`python_pip_freeze.txt`）与 SHA-256 校验清单（`outputs/manifest/t6_analysis_table_checksums.json`、`t6_outputs_checksums.json`）；全部单元测试 `pytest` 56/56 通过、`ruff check .` 零警告。
+- **核心结果（验证性家族 C1–C9，Holm α = 0.05）**：
+  - **Model 1（Step 0 完整随机效应，零降阶）**：通过 1 步精确梯度阻尼 Newton 精调达严格收敛（`pdHess = TRUE`、`max|g| = 3.59×10⁻⁶`、`conv = 0`），`lme4::glmer(bobyqa)` 独立交叉核对核心斜率高度吻合（`salience_z:clutter_z` 为 `+0.05675` vs `+0.05802`，差 `0.0013`）。
+  - **H1（C1–C3）、H2（C4）、H5（C8–C9）全面强支持**：`x = -0.2298`、`y = -0.3502`、`text = +1.6361`、`salience_z = +0.1251`（`p_Holm = 2.92e-33`）；注视熵 `clutter_z = +0.0728 bit/SD`（`p_Holm = 1.61e-44`），标题首次注视 `coxme` `clutter_z = -0.3061`（`HR = 0.736`，`p_Holm = 7.24e-39`）。
+  - **H3（C5，竞争性核心假设）元素层指向 H3b（锚定效应，与最初稀释直觉相反）**：`salience_z × clutter_z = +0.05802`（`SE = 0.00903`，`p_Holm = 2.63e-10`，`95% CI [+0.0403, +0.0757]`，`90% CI [+0.0432, +0.0729]`，超出 ±0.03 与 ±0.05 等效界）；概率尺度每秒风险 AME 差同为正号（全量解析 `+0.000948 / elem·s`, `p = 0.0614`；`marginaleffects` `+0.001627`）；全程 0.08–7s 两阶段 Firth+REML 同为正号（`+0.03224`, `p = 0.0154`）；Model 2 控制 DeepGaze IIE 后不变（`+0.05395`, `p = 8.88e-11`, `max|g| = 8.99e-6`）。
+  - **H4（C6–C7）部分支持**：文字优势随时间显著增强（C7 `+1.825`, `p_Holm = 1.77e-143`），但物理显著性呈 S2 峰值形态（`+0.0965 → +0.1736 → +0.1197 → +0.1106`），未呈单调递减（C6 `-0.0116`, `p = 0.719`）。
+  - **佐证与内生性**：GAMM（`dev_expl = 23.55%`）显示低拥挤高显著性饱和而高拥挤持续单调抬升；LightGBM 5 折 OOF ROC-AUC = `0.8757`，OOF SHAP 斜率跨拥挤五分位平坦微 U 形（`+0.00171`，否定稀释、弱于层次 GLMM）；E1 四类界面全部为正（`poster +0.0785`, `web +0.0604`, `desktop +0.0369`, `mobile +0.0275`）；内生性检验显示锚定效应由 `text` 内（`+0.0960`, `p = 2.86e-16`）与纯色度 `|ΔC*|`（`+0.0398`, `p = 2.82e-6`）驱动，而 `non_text` 内（`+0.0062`）与纯色相 `ΔH*`（`+0.0080`）落入 ±0.03 等效带；E2 聚类选 `k = 2`（Cramér's V = `0.344` vs 界面类型）。
+- **遇到的坑与处理**：AutoDL 容器实际 cgroup 上限 14 vCPU / 88 GiB（`memory.high`）；修复了 OpenBLAS 线程抖动（`OPENBLAS_NUM_THREADS=1`）、`Matrix/TMB` ABI 冲突（源码重编 `lme4`/`glmmTMB`）、大样本 `nlminb` 线搜索数值停滞（追加精确梯度阻尼 Newton 精调）及 `predict.glmmTMB` 与拟合期 AD tape 叠加 OOM（重载轻量 RDS + 合并预测网格）。
+- **下一步**：停在 T6 PR 关口等待 Claude 审查统计设定与 H3b 相反结果（并准备在 T7 中以无检测器网格对照与分基准 IPW 对 H3 作出最终跨分析单元裁决）。
 
 ### 2026-12-14 · claude · main（T5）
 - **完成**：起草并冻结预注册 `docs/PREREGISTRATION.md`（排除规则、归属规则、变量定义、Model 1 公式与降阶、C1–C9 检验量与 Holm 家族、H3 判定、Model 2、两阶段、H5、保底条件），同步 `RESEARCH_PLAN.md`、`DECISIONS.md`、`TASKS.md`；打标签 `prereg-v1` 并推送。冻结前只看了与结果无关的描述统计（元素面积、每图元素数、试次有效注视时长、字号覆盖率）。
