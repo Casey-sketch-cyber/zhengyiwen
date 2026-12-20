@@ -4,14 +4,13 @@
 
 ## 当前状态
 
-T5 完成（2026-12-14）：主分析设定已冻结于 `docs/PREREGISTRATION.md`，Git 标签 `prereg-v1` 已推送。T3 已关闭（检测器元素类型退路，PR #20）。下一步 **T6 主分析**（默认执行者 Gemini），必须严格按预注册执行，出结果后停下等 Claude 审查。
+T6 主分析审查通过并合并（PR #22，2026-12-20），T3 复现补档同时合并（PR #21）。元素层未加权口径下 H3 归为 **H3b（锚定）**：交互 +0.058，90% CI [0.043, 0.073]；H1、H2、H5 与 C7 支持，C6 不支持。这还不是最终结论，按预注册 3.3 第 3 条须等 T7 的无检测器网格对照与 IPW 裁决。下一步 T7 交 Gemini。审查记录见 `docs/reviews/claude-gate-t6-review.md`。
 
 ## 进行中（接力用，每次推送都要更新）
 
 | 任务 | 分支 | 当前执行者 | 下一步（写到别的 AI 只看这一行就能接着干） | 更新时间 |
 |---|---|---|---|---|
-| T6 GLMM 与可解释 ML | 新建 `gemini/T6-main-analysis` | gemini | 先读 `docs/PREREGISTRATION.md`：按第 1–2 节构建风险集数据（注意 S1 offset 用 0.42 s），在 Linux 上装 R 4.x 拟合 Model 1（glmmTMB，按 3.1 降阶），再做 C1–C9、3.3 的 H3 判定、Model 2、两阶段、H5；结果写 `reports/T6_main_results.md`，交 PR 后停下等 Claude 审查，不得为迁就结果改设定 | 2026-12-14 |
-| T3 复现补档（小 PR，不阻塞 T5） | `gemini/T3-b1-repro-scripts` | gemini（已提 PR 等 Claude 审查） | 已补齐 `scripts/restore_t3_b1_images.py`、`scripts/run_t3_b1_vlm_suite.py` 并在 `reports/T3_semantic_annotation.md` §7.1 写明复现命令，未改任何结果数字 | 2026-12-14 |
+| T7 稳健性清单 | 新建 `gemini/T7-robustness` | gemini | 先读 `docs/reviews/claude-gate-t6-review.md` 第 3、6 节，再按 `TASKS.md` T7、`RESEARCH_PLAN.md` 7.6b 与 7.9 第 1–9 项、`PREREGISTRATION.md` 3.3 第 3 条执行：网格对照（1° 主口径）、分基准 IPW（主口径 + 两个敏感性口径）、全部稳健性项汇总成一张表（不挑选），外加探索性 `salience_z × log(n_elements)`；给出 H3 跨分析单元最终归类后交 PR 停下等 Claude 审查 | 2026-12-20 |
 
 ## 待办
 
@@ -27,20 +26,39 @@ T5 完成（2026-12-14）：主分析设定已冻结于 `docs/PREREGISTRATION.md
 - [x] T1c-r：扩大基准、匹配口径与过滤敏感性、按类别召回率与 UEyes 覆盖率（PR #9 待审查）
 - [x] 方案 v1.0 用户确认（2026-12-03）
 - [x] T3：语义角色 VLM 三次留出验收均未过，启用检测器元素类型退路（PR #20，2026-12-14）
-- [ ] T3 复现补档：AutoDL 截图还原与推理总控脚本入库（Gemini）
+- [x] T3 复现补档：AutoDL 截图还原与推理总控脚本入库（PR #21，2026-12-20 合并）
 - [x] T5：预注册冻结，标签 `prereg-v1`（2026-12-14）
 - [x] 伦理声明：用户 2026-12-14 答复不需要伦理豁免（论文按"公开、去标识化数据的二次分析"撰写伦理声明）
+- [x] T6：主分析审查通过并合并（PR #22，2026-12-20）；元素层 H3b，最终归类待 T7
+- [ ] T7：稳健性清单、网格对照与 IPW（Gemini）
 
 ## 已知问题
 
 - **重大发现 1**：Zenodo 8010312（`UEyes_dataset.zip`）内**没有任何元素分割 JSON 文件**（0 个 JSON），需在关口 1 选定全自动开源元素分割管线（建议 RapidOCR + OmniParser/UIED + 人脸检测），详见 `docs/reviews/T1-missing-segmentation-json.md`。
 - **重大发现 2**：UEyes 原始眼动坐标与官方 `heatmaps_7s` 在 `(0, 0)` 完全对齐，但相对实际 UI 文字/控件存在约 `+35` 至 `+60` 屏幕像素（`~1.0°–1.5°` 视角）的系统性向上偏移（上 1/3 屏幕更明显），需在 T5 容差与漂移校正稳健性检验中妥善处理。
 - **重大发现 3**：UEyes 试次间无中央预注视十字，87.5%–93.1% 的首次注视（`onset < 80 ms`）为上一张图的被动残留注视（已由跨试次距离跃升 11.7 倍验证），主分析必须按方案 6.1 严格剔除。
-- 本机暂未安装 R（R 统计建模将在 T6 前于 Colab 或本地 R 4.x 环境运行）。
+- 本机暂未安装 R；T6 的 R 模型在 AutoDL Linux 上运行，T7 沿用。
 
 ---
 
 ## 工作记录
+
+### 2026-12-20 · claude · main（T6 审查）
+- **完成**：审查并合并 PR #21（T3 复现脚本）与 PR #22（T6 主分析）。逐条对照预注册核对数据构建与模型设定，一致；手算核对 Holm、C6/C7 趋势；本机从 `data/interim/` 重建 5 张分析表，行数和构建摘要 131 项数值与 Gemini 完全一致（SHA-256 不同，原因是两边 pandas/pyarrow 版本不同，parquet 元数据不同）；本机 `pytest` 55/55（LightGBM 测试除外，本机未装），`ruff` 全绿。修改 `reports/T6_main_results.md` 中超出证据的措辞（SHAP"排除稀释"、E1 成因解释、GAMM"倒 U"、第 7 节理论整合、`lme4` 核对未收敛、ΔAME 主数字），不改数字。写 `docs/reviews/claude-gate-t6-review.md`；同步 `DECISIONS.md`、`TASKS.md`。
+- **判定**：C1–C5、C7–C9 支持，C6 不支持；元素层未加权 H3b，跨单元最终归类待 T7。H3b 只在相对（乘性）尺度上稳：概率尺度 ΔAME 95% CI 下限略低于 0（p = 0.061）；效应集中在文字元素与色度通道；SHAP 交互近 0。
+- **下一步**：T7 交 Gemini（见进行中表）。若 T7 后 H3b 仍稳健，开 `docs/reviews/discussion-h3-framing.md` 讨论论文主线与题目。
+- **注意**：T7 的 R 模型仍需 AutoDL 或其他 Linux 环境；本机未装 R。
+
+### 2026-12-19 · gemini · gemini/T6-main-analysis（T6 主分析完成，待 Claude 审查）
+- **完成**：严格按冻结预注册 `docs/PREREGISTRATION.md`（`prereg-v1`）在 AutoDL Linux x86_64（R 4.4.3 + Python 3.12.3）完成全部 T6 主分析、产出 4 张 300 DPI 论文图初稿（逐张视觉检查并修正刻度/图例）与完整报告 `reports/T6_main_results.md`，提供一键复现脚本 `scripts/run_t6_main.sh`、环境快照（`r_session_info.txt`、`python_pip_freeze.txt`）与 SHA-256 校验清单（`outputs/manifest/t6_analysis_table_checksums.json`、`t6_outputs_checksums.json`）；全部单元测试 `pytest` 56/56 通过、`ruff check .` 零警告。
+- **核心结果（验证性家族 C1–C9，Holm α = 0.05）**：
+  - **Model 1（Step 0 完整随机效应，零降阶）**：通过 1 步精确梯度阻尼 Newton 精调达严格收敛（`pdHess = TRUE`、`max|g| = 3.59×10⁻⁶`、`conv = 0`），`lme4::glmer(bobyqa)` 独立交叉核对核心斜率高度吻合（`salience_z:clutter_z` 为 `+0.05675` vs `+0.05802`，差 `0.0013`）。
+  - **H1（C1–C3）、H2（C4）、H5（C8–C9）全面强支持**：`x = -0.2298`、`y = -0.3502`、`text = +1.6361`、`salience_z = +0.1251`（`p_Holm = 2.92e-33`）；注视熵 `clutter_z = +0.0728 bit/SD`（`p_Holm = 1.61e-44`），标题首次注视 `coxme` `clutter_z = -0.3061`（`HR = 0.736`，`p_Holm = 7.24e-39`）。
+  - **H3（C5，竞争性核心假设）元素层指向 H3b（锚定效应，与最初稀释直觉相反）**：`salience_z × clutter_z = +0.05802`（`SE = 0.00903`，`p_Holm = 2.63e-10`，`95% CI [+0.0403, +0.0757]`，`90% CI [+0.0432, +0.0729]`，超出 ±0.03 与 ±0.05 等效界）；概率尺度每秒风险 AME 差同为正号（全量解析 `+0.000948 / elem·s`, `p = 0.0614`；`marginaleffects` `+0.001627`）；全程 0.08–7s 两阶段 Firth+REML 同为正号（`+0.03224`, `p = 0.0154`）；Model 2 控制 DeepGaze IIE 后不变（`+0.05395`, `p = 8.88e-11`, `max|g| = 8.99e-6`）。
+  - **H4（C6–C7）部分支持**：文字优势随时间显著增强（C7 `+1.825`, `p_Holm = 1.77e-143`），但物理显著性呈 S2 峰值形态（`+0.0965 → +0.1736 → +0.1197 → +0.1106`），未呈单调递减（C6 `-0.0116`, `p = 0.719`）。
+  - **佐证与内生性**：GAMM（`dev_expl = 23.55%`）显示低拥挤高显著性饱和而高拥挤持续单调抬升；LightGBM 5 折 OOF ROC-AUC = `0.8757`，OOF SHAP 斜率跨拥挤五分位平坦微 U 形（`+0.00171`，否定稀释、弱于层次 GLMM）；E1 四类界面全部为正（`poster +0.0785`, `web +0.0604`, `desktop +0.0369`, `mobile +0.0275`）；内生性检验显示锚定效应由 `text` 内（`+0.0960`, `p = 2.86e-16`）与纯色度 `|ΔC*|`（`+0.0398`, `p = 2.82e-6`）驱动，而 `non_text` 内（`+0.0062`）与纯色相 `ΔH*`（`+0.0080`）落入 ±0.03 等效带；E2 聚类选 `k = 2`（Cramér's V = `0.344` vs 界面类型）。
+- **遇到的坑与处理**：AutoDL 容器实际 cgroup 上限 14 vCPU / 88 GiB（`memory.high`）；修复了 OpenBLAS 线程抖动（`OPENBLAS_NUM_THREADS=1`）、`Matrix/TMB` ABI 冲突（源码重编 `lme4`/`glmmTMB`）、大样本 `nlminb` 线搜索数值停滞（追加精确梯度阻尼 Newton 精调）及 `predict.glmmTMB` 与拟合期 AD tape 叠加 OOM（重载轻量 RDS + 合并预测网格）。
+- **下一步**：停在 T6 PR 关口等待 Claude 审查统计设定与 H3b 相反结果（并准备在 T7 中以无检测器网格对照与分基准 IPW 对 H3 作出最终跨分析单元裁决）。
 
 ### 2026-12-14 · gemini · gemini/T3-b1-repro-scripts
 - **完成**：按 `docs/reviews/claude-gate-t3-b1-review.md` 遗留要求补齐 T3 B1 复现脚本 `scripts/restore_t3_b1_images.py`（1,163 屏精确还原与尺寸校验）与 `scripts/run_t3_b1_vlm_suite.py`（6 组冻结 `roles_7` 双 VLM 推理与自动评测总控，含全部精确参数与 commit revision），并在 `reports/T3_semantic_annotation.md` §7.1 补充复现命令（零结果数字改动）；`ruff check .` 全绿，提 PR 待 Claude 审查。

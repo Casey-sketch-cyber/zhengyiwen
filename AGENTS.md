@@ -36,7 +36,7 @@
 - 下载数据：`python scripts/download_ueyes.py`（T1 实现）
 - 运行测试：`.\.venv\Scripts\pytest.exe`（Linux/Colab 下为 `pytest`，每次改完代码都必须运行并通过）
 - 代码检查：`.\.venv\Scripts\ruff.exe check .`（Linux/Colab 下为 `ruff check .`）
-- 一键复现主分析：`待 T6 补充`
+- 一键复现主分析：`bash scripts/run_t6_main.sh`（Linux / AutoDL，详见脚本顶部环境变量说明）
 
 ## 目录结构
 

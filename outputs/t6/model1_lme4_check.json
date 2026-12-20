@@ -1,0 +1,43 @@
+{
+  "status": "ok",
+  "elapsed_sec": 27348.8,
+  "max_abs_diff_all_fixed": 0.25883332,
+  "core_comparison": [
+    {
+      "term": "x",
+      "glmmTMB": -0.22978063,
+      "lme4": -0.22627361,
+      "abs_diff": 0.00350702
+    },
+    {
+      "term": "y",
+      "glmmTMB": -0.35022943,
+      "lme4": -0.34237194,
+      "abs_diff": 0.00785749
+    },
+    {
+      "term": "typetext",
+      "glmmTMB": 1.63611889,
+      "lme4": 1.5330657,
+      "abs_diff": 0.10305319
+    },
+    {
+      "term": "salience_z",
+      "glmmTMB": 0.12511912,
+      "lme4": 0.1230386,
+      "abs_diff": 0.00208053
+    },
+    {
+      "term": "clutter_z",
+      "glmmTMB": -0.38025209,
+      "lme4": -0.36794977,
+      "abs_diff": 0.01230231
+    },
+    {
+      "term": "salience_z:clutter_z",
+      "glmmTMB": 0.05802123,
+      "lme4": 0.05674678,
+      "abs_diff": 0.00127445
+    }
+  ]
+}
